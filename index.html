@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP ARENA 24</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:white;
+ font-family:Arial,sans-serif;padding:22px 17px 90px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:#49a2ff}
+.logo span{color:white}
+.profile{background:#14243d;border:1px solid #244d7e;padding:10px;border-radius:50%}
+.hero{
+ margin-top:28px;padding:25px 20px;border-radius:20px;
+ background:linear-gradient(135deg,#102a50,#10182c 70%);
+ border:1px solid #245a96;
+}
+.hero small{color:#64b3ff;letter-spacing:2px}
+.hero h1{font-size:27px;margin:12px 0}
+.hero p{color:#aabbd2;font-size:14px}
+.section{margin-top:27px}
+.section h2{font-size:19px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{
+ background:#111d30;border:1px solid #203b5e;
+ padding:19px 13px;border-radius:16px;
+ min-height:105px;cursor:pointer;
+}
+.card:active{background:#1b3150}
+.card .emoji{font-size:27px}
+.card b{display:block;margin-top:12px;font-size:14px}
+.card small{color:#8ca6c6}
+.info{
+ margin-top:20px;background:#101c2e;padding:17px;
+ border-radius:15px;border:1px solid #203b5e;
+}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:#0d1524;border-top:1px solid #203b5e;
+ display:flex;justify-content:space-around;padding:13px 5px;
+}
+nav button{background:none;border:0;color:#91a8c5;font-size:12px}
+nav button:focus{color:#58aaff}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">VIP <span>ARENA 24</span></div>
+ <div class="profile">👤</div>
+</header>
+
+<div class="hero">
+ <small>GAMING ECOSYSTEM</small>
+ <h1>O‘yinga tayyormisiz?</h1>
+ <p>VIP ARENA 24 dunyosiga xush kelibsiz!</p>
+</div>
+
+<div class="section">
+ <h2>🎮 Asosiy bo‘limlar</h2>
+ <div class="cards">
+  <div class="card" onclick="show('O‘yinlar')">
+   <div class="emoji">🎮</div><b>O‘yinlar</b><small>Gaming</small>
+  </div>
+  <div class="card" onclick="show('Turnirlar')">
+   <div class="emoji">🏆</div><b>Turnirlar</b><small>Musobaqalar</small>
+  </div>
+  <div class="card" onclick="show('Reyting')">
+   <div class="emoji">⭐</div><b>Reyting</b><small>Top o‘yinchilar</small>
+  </div>
+  <div class="card" onclick="show('Bonuslar')">
+   <div class="emoji">🎁</div><b>Bonuslar</b><small>Mukofotlar</small>
+  </div>
+ </div>
+</div>
+
+<div class="info">
+ <b>⚡ VIP ARENA 24</b>
+ <p style="color:#9bb0ca;font-size:13px">
+ Yangiliklar va maxsus imkoniyatlar tez orada!
+ </p>
+</div>
+
+<nav>
+ <button onclick="show('Bosh sahifa')">🏠<br>Bosh sahifa</button>
+ <button onclick="show('O‘yinlar')">🎮<br>O‘yinlar</button>
+ <button onclick="show('Reyting')">🏆<br>Reyting</button>
+ <button onclick="show('Profil')">👤<br>Profil</button>
+</nav>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function show(name){
+ tg.showAlert(name+" bo‘limi tez orada ishga tushadi!");
+}
+</script>
+</body>
+</html>
