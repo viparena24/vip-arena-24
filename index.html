@@ -3,147 +3,297 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090909">
 <title>VIP ARENA 24</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#080d18;
- color:white;
- font-family:Arial,sans-serif;
- padding:22px;
-}
-.header{text-align:center;padding:25px 0}
-.logo{font-size:30px;font-weight:900;color:#48aaff}
-.sub{color:#8da4c2;font-size:13px}
-.card{
- background:#111d30;
- border:1px solid #263d5b;
- border-radius:18px;
- padding:20px;
- margin:16px 0;
-}
-h2{font-size:19px;margin-top:0}
-.name{font-size:23px;font-weight:bold}
-.points{font-size:34px;color:#42a5ff;font-weight:bold}
-.status{color:#65e6a1;font-size:13px}
-button{
- width:100%;
- padding:15px;
- border:0;
- border-radius:12px;
- background:#1677e8;
- color:white;
- font-size:16px;
- font-weight:bold;
- margin-top:12px;
-}
-.small{color:#91a5c0;font-size:13px}
-.admin{border-color:#d6a83b}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;padding:0 0 95px}
+button{font:inherit;cursor:pointer}
+.top{height:48px;padding:10px 18px;display:flex;justify-content:space-between;align-items:center}
+.menuBtn{background:#171313;border:1px solid #492020;color:white;border-radius:13px;padding:9px 14px;font-size:22px}
+.online{border:1px solid #9b2525;border-radius:25px;padding:8px 13px;font-size:13px}
+.dot{color:#00ed62}
+.hero{position:relative;text-align:center;padding:24px 12px 28px;background:radial-gradient(ellipse at center,#451010 0%,#180909 42%,#080808 75%);border-bottom:1px solid #842020;overflow:hidden}
+.crown{font-size:35px}
+.logo{font-size:clamp(27px,7vw,42px);font-weight:1000;letter-spacing:-1px;text-shadow:0 0 18px #9e1717}
+.logo span{color:#f12632}
+.tag{font-size:12px;letter-spacing:5px;color:#bbb;margin-top:7px}
+.wrap{padding:0 15px}
+.card{background:linear-gradient(135deg,#191515,#090909 70%);border:1px solid #702020;border-radius:20px;margin:17px 0;overflow:hidden;box-shadow:0 5px 22px #210707}
+.profile{padding:19px 14px;display:grid;grid-template-columns:76px 1fr 1fr;gap:12px;align-items:center}
+.avatar{width:72px;height:72px;border-radius:50%;border:3px solid #ef3038;display:grid;place-items:center;font-size:36px;box-shadow:0 0 17px #9b1616}
+.label{color:#aaa;font-size:12px}
+.name{font-size:19px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}
+.member{font-size:11px;color:#00e85e;margin-top:10px}
+.pointsBox{text-align:center;border-left:1px solid #533030;padding-left:9px}
+.star{font-size:22px}
+.points{font-size:38px;color:#f12632;font-weight:900;margin:7px 0}
+.bonusBtn{border:1px solid #e52c35;background:#210b0d;color:white;border-radius:25px;padding:9px 12px;font-size:12px;font-weight:bold}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}
+.shortcut{min-width:0;background:linear-gradient(145deg,#201719,#090909);border:1px solid #6d252c;border-radius:17px;padding:17px 4px 13px;text-align:center;color:white}
+.shortcut .ico{font-size:34px;display:block;margin-bottom:10px}
+.shortcut b{font-size:12px}
+.section{background:linear-gradient(145deg,#171313,#090909);border:1px solid #632027;border-radius:19px;margin:18px 0;overflow:hidden}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;padding:15px 14px;border-bottom:1px solid #3c2525}
+.sectionHead h2{font-size:18px;margin:0}
+.sectionHead button{border:1px solid #e22c37;border-radius:22px;background:#210d0e;color:white;padding:8px 12px;font-size:12px}
+.tournament{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.tourArt{min-height:130px;border-radius:13px;background:radial-gradient(circle,#7e1717,#160909 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tourArt strong{font-size:28px;font-style:italic}
+.tourArt span{font-size:13px;color:#ff4545;font-weight:bold}
+.reward{border-left:1px solid #633030;padding-left:12px}
+.reward .small{font-size:12px;color:#aaa}
+.reward strong{display:block;font-size:19px;margin:8px 0}
+.redBtn{background:linear-gradient(90deg,#a9121c,#ed2937);color:white;border:0;border-radius:22px;padding:10px 13px;width:100%;font-weight:bold;font-size:12px}
+.offerList{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 5px}
+.offer{text-align:center;padding:5px;border-right:1px solid #493030}
+.offer:last-child{border:0}
+.offer .ico{font-size:27px}
+.offer p{font-size:11px;color:#aaa;line-height:1.5}
+.offer b{display:block;color:#ff2938;font-size:13px}
+.listItem{padding:13px 15px;border-bottom:1px solid #382323}
+.listItem:last-child{border:0}
+.listItem p{color:#aaa;font-size:13px;margin:6px 0 0}
+.admin{border-color:#b58a35;padding:16px}
+.admin h2{color:#ffd16a}
+input{width:100%;padding:13px;margin:6px 0 10px;background:#090909;color:white;border:1px solid #553333;border-radius:10px}
+.admin button{width:100%;padding:13px;border:0;border-radius:10px;background:#b51d27;color:white;font-weight:bold;margin:5px 0}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:#100d0e;border-top:1px solid #74252c;padding:9px 3px max(9px,env(safe-area-inset-bottom))}
+.nav{background:none;border:0;color:#aaa;font-size:10px;padding:4px 0}
+.nav span{display:block;font-size:22px;margin-bottom:5px}
+.nav.active{color:#ff3440}
+.pageTitle{font-size:21px;margin:20px 0 10px}
+.hidden{display:none}
+.notice{color:#ff9a9a;font-size:12px}
 </style>
 </head>
-
 <body>
 
-<div class="header">
- <div class="logo">VIP ARENA 24</div>
- <div class="sub">GAMING ECOSYSTEM</div>
+<div class="top">
+ <button class="menuBtn" onclick="showPage('settings')">☰</button>
+ <div class="online"><span class="dot">●</span> Online</div>
 </div>
 
-<div class="card">
- <div class="small">FOYDALANUVCHI</div>
- <div class="name" id="username">Yuklanmoqda...</div>
- <p class="status" id="status">Serverga ulanmoqda...</p>
+<header class="hero">
+ <div class="crown">👑</div>
+ <div class="logo">VIP ARENA <span>24</span></div>
+ <div class="tag">GAMING CLUB</div>
+</header>
+
+<main class="wrap" id="homePage">
+
+<div class="card profile">
+ <div class="avatar">🎮</div>
+ <div>
+  <div class="label">Foydalanuvchi</div>
+  <div class="name" id="username">Yuklanmoqda...</div>
+  <div class="member">🟢 Faol a'zo</div>
+ </div>
+ <div class="pointsBox">
+  <div class="star">⭐ <span class="label">Mening ballarim</span></div>
+  <div class="points" id="points">0</div>
+  <button class="bonusBtn" onclick="showPage('bonuses')">🎁 Bonus olish</button>
+ </div>
 </div>
 
-<div class="card">
- <h2>⭐ Mening ballarim</h2>
- <div class="points" id="points">0</div>
- <div class="small">VIP ARENA 24 bonus ballari</div>
+<div class="shortcuts">
+ <button class="shortcut" onclick="showPage('tournaments')"><span class="ico">🏆</span><b>Turnirlar</b></button>
+ <button class="shortcut" onclick="showPage('bonuses')"><span class="ico">🎁</span><b>Bonuslar</b></button>
+ <button class="shortcut" onclick="showPage('games')"><span class="ico">🎮</span><b>O‘yinlar</b></button>
+ <button class="shortcut" onclick="showPage('rating')"><span class="ico">📊</span><b>Reyting</b></button>
 </div>
 
-<div class="card">
- <h2>🏆 Turnirlar</h2>
- <p class="small">Tez orada turnirlar shu yerda ko‘rinadi.</p>
+<section class="section">
+ <div class="sectionHead">
+  <h2>🏆 Joriy turnirlar</h2>
+  <button onclick="showPage('tournaments')">Barchasi →</button>
+ </div>
+ <div id="homeTournaments" class="listItem">Turnirlar yuklanmoqda...</div>
+</section>
+
+<section class="section">
+ <div class="sectionHead">
+  <h2>🎁 Aktiv bonuslar</h2>
+  <button onclick="showPage('bonuses')">Barchasi →</button>
+ </div>
+ <div id="homeBonuses" class="offerList">
+  <div class="offer"><div class="ico">⭐</div><p>Bonuslar</p><b>Yuklanmoqda</b></div>
+ </div>
+</section>
+
+</main>
+
+<main class="wrap hidden" id="otherPage">
+ <h2 class="pageTitle" id="pageTitle">Bo‘lim</h2>
+ <div class="section" id="pageContent"></div>
+</main>
+
+<div class="wrap">
+ <section class="card admin hidden" id="adminPanel">
+  <h2>👑 ADMIN PANEL</h2>
+  <h3>🏆 Turnir qo‘shish</h3>
+  <input id="tournamentTitle" placeholder="Turnir nomi">
+  <input id="tournamentDescription" placeholder="Turnir tavsifi">
+  <button onclick="addTournament()">Turnirni saqlash</button>
+  <hr>
+  <h3>🎁 Bonus qo‘shish</h3>
+  <input id="bonusTitle" placeholder="Bonus nomi">
+  <input id="bonusPoints" type="number" min="0" placeholder="Ball miqdori">
+  <button onclick="addBonus()">Bonusni saqlash</button>
+  <p id="adminMessage" class="notice"></p>
+ </section>
 </div>
 
-<div class="card">
- <h2>🎁 Bonuslar</h2>
- <p class="small">Bonuslar bo‘limi tayyorlanmoqda.</p>
-</div>
-
-<div class="card admin" id="adminPanel" style="display:none">
- <h2>👑 ADMIN PANEL</h2>
- <p class="small">Boshqaruv paneliga xush kelibsiz!</p>
- <button onclick="addTournament()">🏆 Turnir qo‘shish</button>
- <button onclick="addBonus()">🎁 Bonus qo‘shish</button>
- <p class="small" id="adminMessage"></p>
-</div>
-
-<button onclick="location.reload()">Yangilash</button>
+<nav class="bottom">
+ <button class="nav active" data-page="home" onclick="showPage('home')"><span>⌂</span>Bosh sahifa</button>
+ <button class="nav" data-page="tournaments" onclick="showPage('tournaments')"><span>🏆</span>Turnirlar</button>
+ <button class="nav" data-page="bonuses" onclick="showPage('bonuses')"><span>🎁</span>Bonuslar</button>
+ <button class="nav" data-page="rating" onclick="showPage('rating')"><span>▥</span>Reyting</button>
+ <button class="nav" data-page="settings" onclick="showPage('settings')"><span>⚙</span>Sozlamalar</button>
+</nav>
 
 <script>
-const tg = window.Telegram.WebApp;
+const tg=window.Telegram.WebApp;
+const API="https://vip-arena24-api.mirzayevb193.workers.dev";
 tg.ready();
 tg.expand();
 
-async function loadProfile(){
- const status = document.getElementById("status");
+let tournamentData=[];
+let bonusData=[];
 
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function apiPost(path,data={}){
+ const response=await fetch(API+path,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({initData:tg.initData,...data})
+ });
+ const result=await response.json();
+ if(!response.ok||!result.success)throw new Error(result.message||"Xatolik");
+ return result;
+}
+
+async function loadProfile(){
  if(!tg.initData){
-  document.getElementById("username").textContent =
-   "Telegram orqali kiring";
-  status.textContent = "Mini App'ni bot ichidan oching.";
+  document.getElementById("username").textContent="Telegram orqali kiring";
   return;
  }
-
  try{
-  const response = await fetch(
-   "https://vip-arena24-api.mirzayevb193.workers.dev/api/profile",
-   {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({initData:tg.initData})
-   }
-  );
-
-  const data = await response.json();
-
-  if(!response.ok || !data.success){
-   throw new Error(data.message || "Xatolik");
+  const d=await apiPost("/api/profile");
+  document.getElementById("username").textContent=d.user.first_name||"Foydalanuvchi";
+  document.getElementById("points").textContent=d.user.points||0;
+  if(Number(d.user.is_admin)===1){
+   document.getElementById("adminPanel").classList.remove("hidden");
   }
-
-  document.getElementById("username").textContent =
-   data.user.first_name || "Foydalanuvchi";
-
-  document.getElementById("points").textContent =
-   data.user.points || 0;
-
-  status.textContent = "● Hisobingiz ulandi";
-
-  if(Number(data.user.is_admin) === 1){
-   document.getElementById("adminPanel").style.display = "block";
-  }
-
- }catch(error){
-  status.textContent = "Ulanishda xatolik: " + error.message;
+ }catch(e){
+  document.getElementById("username").textContent="Ulanishda xatolik";
  }
 }
 
-function addTournament(){
- document.getElementById("adminMessage").textContent =
-  "Turnir boshqaruvi keyingi bosqichda ulanadi.";
+async function loadLists(){
+ try{
+  const [t,b]=await Promise.all([
+   fetch(API+"/api/tournaments").then(r=>r.json()),
+   fetch(API+"/api/bonuses").then(r=>r.json())
+  ]);
+  tournamentData=t.tournaments||[];
+  bonusData=b.bonuses||[];
+  renderHome();
+ }catch(e){
+  document.getElementById("homeTournaments").textContent="Ma'lumot yuklanmadi.";
+ }
 }
 
-function addBonus(){
- document.getElementById("adminMessage").textContent =
-  "Bonus boshqaruvi keyingi bosqichda ulanadi.";
+function renderHome(){
+ const ht=document.getElementById("homeTournaments");
+ ht.innerHTML=tournamentData.length
+ ?tournamentData.slice(0,3).map(x=>`<div class="listItem"><b>${safe(x.title)}</b><p>${safe(x.description)}</p></div>`).join("")
+ :"Hozircha turnir yo‘q.";
+
+ const hb=document.getElementById("homeBonuses");
+ hb.innerHTML=bonusData.length
+ ?bonusData.slice(0,3).map(x=>`<div class="offer"><div class="ico">🎁</div><p>${safe(x.title)}</p><b>${Number(x.points)} ball</b></div>`).join("")
+ :'<div class="offer"><div class="ico">🎁</div><p>Hozircha bonus yo‘q</p></div>';
+}
+
+function showPage(page){
+ const home=document.getElementById("homePage");
+ const other=document.getElementById("otherPage");
+ const title=document.getElementById("pageTitle");
+ const content=document.getElementById("pageContent");
+ home.classList.toggle("hidden",page!=="home");
+ other.classList.toggle("hidden",page==="home");
+
+ document.querySelectorAll(".nav").forEach(n=>{
+  n.classList.toggle("active",n.dataset.page===page);
+ });
+
+ if(page==="home")return;
+
+ const titles={
+  tournaments:"🏆 Turnirlar",
+  bonuses:"🎁 Bonuslar",
+  rating:"📊 Reyting",
+  settings:"⚙ Sozlamalar",
+  games:"🎮 O‘yinlar"
+ };
+ title.textContent=titles[page]||"VIP ARENA 24";
+
+ if(page==="tournaments"){
+  content.innerHTML=tournamentData.length
+   ?tournamentData.map(x=>`<div class="listItem"><b>${safe(x.title)}</b><p>${safe(x.description)}</p></div>`).join("")
+   :'<div class="listItem">Hozircha turnirlar mavjud emas.</div>';
+ }else if(page==="bonuses"){
+  content.innerHTML=bonusData.length
+   ?bonusData.map(x=>`<div class="listItem"><b>🎁 ${safe(x.title)}</b><p>${Number(x.points)} bonus ball</p></div>`).join("")
+   :'<div class="listItem">Hozircha bonuslar mavjud emas.</div>';
+ }else if(page==="rating"){
+  content.innerHTML='<div class="listItem">Reyting jadvali keyingi bosqichda ulanadi.</div>';
+ }else if(page==="games"){
+  content.innerHTML='<div class="listItem">🎮 CS 1.6</div><div class="listItem">🎮 Dota</div><div class="listItem">🎮 PlayStation</div><div class="listItem">🎱 Bilyard</div>';
+ }else if(page==="settings"){
+  content.innerHTML='<div class="listItem">VIP ARENA 24</div><div class="listItem">Profil sozlamalari keyingi bosqichda ulanadi.</div><div class="listItem"><button class="redBtn" onclick="location.reload()">Ilovani yangilash</button></div>';
+ }
+ window.scrollTo(0,0);
+}
+
+async function addTournament(){
+ const title=document.getElementById("tournamentTitle").value.trim();
+ const description=document.getElementById("tournamentDescription").value.trim();
+ const msg=document.getElementById("adminMessage");
+ if(!title){msg.textContent="Turnir nomini kiriting.";return;}
+ try{
+  const r=await apiPost("/api/admin/tournament",{title,description});
+  msg.textContent=r.message;
+  document.getElementById("tournamentTitle").value="";
+  document.getElementById("tournamentDescription").value="";
+  await loadLists();
+ }catch(e){msg.textContent="Xatolik: "+e.message;}
+}
+
+async function addBonus(){
+ const title=document.getElementById("bonusTitle").value.trim();
+ const points=document.getElementById("bonusPoints").value;
+ const msg=document.getElementById("adminMessage");
+ if(!title||points===""){msg.textContent="Bonus nomi va ballini kiriting.";return;}
+ try{
+  const r=await apiPost("/api/admin/bonus",{title,points:Number(points)});
+  msg.textContent=r.message;
+  document.getElementById("bonusTitle").value="";
+  document.getElementById("bonusPoints").value="";
+  await loadLists();
+ }catch(e){msg.textContent="Xatolik: "+e.message;}
 }
 
 loadProfile();
+loadLists();
 </script>
 </body>
 </html>
