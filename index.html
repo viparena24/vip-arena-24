@@ -295,5 +295,97 @@ async function addBonus(){
 loadProfile();
 loadLists();
 </script>
+ <style>
+.tour-page{background:#090909;color:#fff;padding:18px 14px 90px;font-family:Arial,sans-serif;min-height:100vh}
+.tour-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.tour-head h2{font-size:25px;margin:0}
+.tour-head span{color:#ff3434;font-size:12px}
+.tour-tabs{display:flex;gap:9px;overflow:auto;margin-bottom:20px}
+.tour-tabs button{background:#1b1b1b;color:#aaa;border:1px solid #333;padding:10px 15px;border-radius:10px;white-space:nowrap}
+.tour-tabs button.active{background:#e32222;color:white;border-color:#e32222}
+.tour-card{background:#171717;border:1px solid #303030;border-radius:15px;overflow:hidden;margin-bottom:16px}
+.tour-banner{height:135px;background:linear-gradient(110deg,#310707,#171717 65%,#5b1010);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#ff4545}
+.tour-info{padding:15px}
+.tour-info h3{margin:0 0 9px;font-size:19px}
+.tour-meta{color:#aaa;font-size:13px;line-height:1.9}
+.tour-prize{color:#ff4545;font-weight:bold;margin:10px 0}
+.tour-btn{width:100%;padding:12px;border:0;border-radius:9px;background:#e32222;color:white;font-weight:bold;margin-top:8px}
+.tour-label{font-size:11px;background:#292929;color:#ff5555;padding:5px 8px;border-radius:6px}
+.tour-empty{color:#999;text-align:center;padding:25px}
+</style>
+
+<section class="tour-page" id="vipTournamentPage">
+  <div class="tour-head">
+    <div>
+      <span>VIP ARENA 24</span>
+      <h2>TURNIRLAR</h2>
+    </div>
+    <span>🏆 ARENA</span>
+  </div>
+
+  <div class="tour-tabs">
+    <button class="active" onclick="showTourTab(this,'all')">Barchasi</button>
+    <button onclick="showTourTab(this,'active')">Faol</button>
+    <button onclick="showTourTab(this,'soon')">Tez kunda</button>
+  </div>
+
+  <div id="vipTourList">
+    <div class="tour-card" data-status="soon">
+      <div class="tour-banner">CS 1.6</div>
+      <div class="tour-info">
+        <span class="tour-label">TEZ KUNDA</span>
+        <h3>CS 1.6 CHAMPIONSHIP</h3>
+        <div class="tour-meta">
+          🎮 O‘yin: Counter-Strike 1.6<br>
+          👥 Format: Guruh + Play-off<br>
+          🏅 Ishtirokchilar: Hali belgilanmagan
+        </div>
+        <div class="tour-prize">🏆 Sovrin: E’lon qilinadi</div>
+        <button class="tour-btn" onclick="alert('Turnir tafsilotlari keyingi bosqichda ulanadi')">BATAFSIL</button>
+      </div>
+    </div>
+
+    <div class="tour-card" data-status="soon">
+      <div class="tour-banner">DOTA 1</div>
+      <div class="tour-info">
+        <span class="tour-label">TEZ KUNDA</span>
+        <h3>DOTA 1 BATTLE</h3>
+        <div class="tour-meta">
+          🎮 O‘yin: Dota 1<br>
+          👥 Format: Guruh + Play-off<br>
+          🏅 Ishtirokchilar: Hali belgilanmagan
+        </div>
+        <div class="tour-prize">🏆 Sovrin: E’lon qilinadi</div>
+        <button class="tour-btn" onclick="alert('Turnir tafsilotlari keyingi bosqichda ulanadi')">BATAFSIL</button>
+      </div>
+    </div>
+
+    <div class="tour-card" data-status="soon">
+      <div class="tour-banner">PLAYSTATION</div>
+      <div class="tour-info">
+        <span class="tour-label">TEZ KUNDA</span>
+        <h3>PLAYSTATION CUP</h3>
+        <div class="tour-meta">
+          🎮 O‘yin: PlayStation<br>
+          👥 Format: Bir martalik setka<br>
+          🏅 Ishtirokchilar: Hali belgilanmagan
+        </div>
+        <div class="tour-prize">🏆 Sovrin: E’lon qilinadi</div>
+        <button class="tour-btn" onclick="alert('Turnir tafsilotlari keyingi bosqichda ulanadi')">BATAFSIL</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function showTourTab(btn, status) {
+  document.querySelectorAll('.tour-tabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('#vipTourList .tour-card').forEach(card => {
+    card.style.display = status === 'all' || card.dataset.status === status ? 'block' : 'none';
+  });
+}
+</script>
 </body>
 </html>
