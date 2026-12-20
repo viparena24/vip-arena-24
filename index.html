@@ -104,5 +104,42 @@ async function loadProfile(){
 
 loadProfile();
 </script>
+<div class="card" id="adminPanel" style="display:none">
+  <h2>👑 ADMIN PANEL</h2>
+  <button onclick="addTournament()">🏆 Turnir qo‘shish</button>
+  <button onclick="addBonus()">🎁 Bonus qo‘shish</button>
+  <p id="adminMessage" class="small"></p>
+</div>
+
+<script>
+async function checkAdmin(){
+  const tg = window.Telegram.WebApp;
+  const response = await fetch(
+    "https://vip-arena24-api.mirzayevb193.workers.dev/api/profile",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({initData:tg.initData})
+    }
+  );
+  const data = await response.json();
+
+  if(data.success && data.user.is_admin === 1){
+    document.getElementById("adminPanel").style.display="block";
+  }
+}
+
+function addTournament(){
+  document.getElementById("adminMessage").textContent =
+    "Turnir boshqaruvi keyingi bosqichda ulanadi.";
+}
+
+function addBonus(){
+  document.getElementById("adminMessage").textContent =
+    "Bonus boshqaruvi keyingi bosqichda ulanadi.";
+}
+
+checkAdmin();
+</script>
 </body>
 </html>
