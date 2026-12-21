@@ -1,27 +1,211 @@
-<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIP Arena 24 admin</title>
-<style>body{background:#07060c;color:#fff;font:16px system-ui;max-width:440px;margin:auto;padding:16px;color-scheme:dark}input,select,button{width:100%;box-sizing:border-box;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #443651;background:#14111d;color:#fff;font:inherit}button{background:#d5162b}h2{margin-top:28px}#msg{position:sticky;top:0;background:#14111d;padding:8px}</style></head><body>
-<h1>Admin panel</h1><p id="msg" role="status"></p>
-<div id="login"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Parol"><button id="in">Kirish</button></div>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIP Arena 24 admin</title>
+<style>
+:root{--bg:#0b0a10;--card:#14121b;--line:#2a2635;--text:#f4f3f7;--mute:#8d8a99;--red:#d5162b;--green:#2ecc71}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:dark;min-height:100vh}
+.wrap{max-width:480px;margin:auto;padding:0 16px 96px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px}
+header b{font-size:17px;letter-spacing:.02em}
+header b i{color:var(--red);font-style:normal}
+.link{background:none;border:0;color:var(--mute);font:inherit;width:auto;padding:6px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+h2{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0f0d15;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+button.main{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font:600 15px system-ui;cursor:pointer}
+button.main:active{opacity:.85}
+button.ghost{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font:600 15px system-ui;cursor:pointer}
+.big{font-size:44px;font-weight:700;line-height:1;display:flex;align-items:center;gap:12px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.sub{color:var(--mute);font-size:13px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.on{color:var(--green);border-color:#1f5a38}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font:600 14px system-ui;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0f0d15;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;background:none;border:0;color:var(--mute);padding:12px 4px 14px;font:600 12px system-ui;cursor:pointer}
+nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:#fff;box-shadow:inset 0 2px 0 var(--red)}
+.page{display:none}.page.on{display:block}
+#toast{position:fixed;left:16px;right:16px;top:14px;max-width:448px;margin:auto;padding:12px 14px;border-radius:12px;background:#1c1926;border:1px solid var(--line);font-weight:600;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:none}
+#toast.err{border-color:var(--red);color:#ff7b88}
+#toast.ok{border-color:#1f5a38;color:var(--green)}
+#login{padding-top:12vh}
+#login h1{font-size:24px;margin-bottom:4px}
+#login h1 i{color:var(--red);font-style:normal}
+#login p{color:var(--mute);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="toast" role="status"></div>
+<div class="wrap">
+
+<!-- KIRISH -->
+<div id="login">
+  <h1>VIP Arena <i>24</i></h1>
+  <p>Admin panelga kirish</p>
+  <div class="card">
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" placeholder="admin@example.com">
+    <label for="pw">Parol</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="main" id="in">Kirish</button>
+  </div>
+</div>
+
+<!-- PANEL -->
 <div id="panel" hidden>
-<h2>Online</h2><p>🟢 Hozir online: <b id="onln">0</b> <button id="onr" style="width:auto;padding:6px 12px;margin-left:8px">Yangilash</button></p>
-<h2>Ball qo‘shish</h2><input id="user" placeholder="Telegram username"><input id="amt" type="number" placeholder="Ball (ayirish uchun -100)"><button id="add">Saqlash</button>
-<h2>Turnir</h2><select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select><input id="sana" placeholder="Sana: 25-dekabr, 18:00"><input id="sovrin" placeholder="Sovrin"><button id="set">E’lon qilish</button><button id="del">Turnirni o‘chirish</button>
-<button id="out">Chiqish</button></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script>
+  <header>
+    <b>VIP Arena <i>24</i> · Admin</b>
+    <button class="link" id="out">Chiqish</button>
+  </header>
+
+  <!-- 1. BOSH SAHIFA -->
+  <section class="page on" id="p-home">
+    <div class="card">
+      <h2>Hozir online</h2>
+      <div class="big"><span class="dot"></span><span id="onln">0</span></div>
+      <div class="sub">Oxirgi 2 daqiqada mini app'da bo'lganlar</div>
+      <button class="ghost" id="onr">Yangilash</button>
+    </div>
+    <div class="card">
+      <h2>Turnirlar</h2>
+      <div id="tlist"></div>
+    </div>
+  </section>
+
+  <!-- 2. BALL -->
+  <section class="page" id="p-ball">
+    <div class="card">
+      <h2>Ball qo'shish yoki ayirish</h2>
+      <label for="user">Telegram username</label>
+      <input id="user" placeholder="masalan: bobur945" autocomplete="off" autocapitalize="none">
+      <div class="hint" id="cur"></div>
+      <label for="amt">Ball miqdori</label>
+      <input id="amt" type="number" inputmode="numeric" placeholder="100">
+      <div class="chips">
+        <button type="button" data-v="50">+50</button>
+        <button type="button" data-v="100">+100</button>
+        <button type="button" data-v="500">+500</button>
+        <button type="button" data-v="-100">−100</button>
+      </div>
+      <div class="hint">Ayirish uchun minus bilan yozing (masalan -100).</div>
+      <button class="main" id="add">Saqlash</button>
+    </div>
+  </section>
+
+  <!-- 3. TURNIR -->
+  <section class="page" id="p-turnir">
+    <div class="card">
+      <h2>Turnir e'lon qilish</h2>
+      <label for="game">O'yin</label>
+      <select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select>
+      <label for="sana">Sana va vaqt</label>
+      <input id="sana" placeholder="25-dekabr, 18:00">
+      <label for="sovrin">Sovrin</label>
+      <input id="sovrin" placeholder="500 000 so'm">
+      <button class="main" id="set">E'lon qilish</button>
+      <button class="ghost" id="del">Turnirni o'chirish</button>
+    </div>
+  </section>
+
+  <nav><div>
+    <button class="on" data-p="home"><span>📊</span>Bosh</button>
+    <button data-p="ball"><span>🪙</span>Ball</button>
+    <button data-p="turnir"><span>🏆</span>Turnir</button>
+  </div></nav>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
 firebase.initializeApp({apiKey:"AIzaSyA-V4iRpAcsknNmu7V1bNB7Cmk0cFY-JsE",authDomain:"vip-arena-24-155ed.firebaseapp.com",projectId:"vip-arena-24-155ed",appId:"1:656361938680:web:bb7da9b0b6945629a9250d"});
-const db=firebase.firestore();
-const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t,auth=firebase.auth();
-auth.onAuthStateChanged(a=>{$("login").hidden=!!a;$("panel").hidden=!a});
-const run=(p,ok)=>p.then(()=>say(ok)).catch(e=>say("Xato: "+e.code));
-$("in").onclick=()=>run(auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value),"Kirdingiz");
+const db=firebase.firestore(),auth=firebase.auth();
+const $=i=>document.getElementById(i);
+const GAMES=["CS2","CS 1.6","Dota","PlayStation","Bilyard"];
+const esc=v=>String(v==null?"":v).replace(/[<>&"]/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* xabar */
+let tt;
+function say(t,type){const e=$("toast");e.textContent=t;e.className="show "+(type||"");clearTimeout(tt);tt=setTimeout(()=>e.className="",2600)}
+const run=(p,ok)=>p.then(()=>{say(ok,"ok")}).catch(e=>say("Xato: "+(e.code||e.message||e),"err"));
+
+/* kirish / chiqish */
+auth.onAuthStateChanged(a=>{$("login").hidden=!!a;$("panel").hidden=!a;if(a){online();watchTurnir()}});
+$("in").onclick=()=>run(auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value),"Xush kelibsiz");
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
 $("out").onclick=()=>auth.signOut();
-$("add").onclick=()=>{const n=$("user").value.trim().replace("@","").toLowerCase(),v=Math.trunc(Number($("amt").value));
-if(!/^[a-z0-9_]{4,32}$/.test(n)||!v)return say("Username va ballni to‘g‘ri kiriting");
-const r=db.collection("ball").doc(n);
-run(db.runTransaction(async t=>{const d=await t.get(r),b=(d.data()?.ball||0)+v;if(b<0)throw{code:"ball yetarli emas"};t.set(r,{ball:b})}),"@"+n+" balli yangilandi")};
+
+/* bo'limlar */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+  scrollTo(0,0);
+});
+
+/* online */
+function online(){
+  db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-120000)).get()
+    .then(q=>{$("onln").textContent=q.size}).catch(e=>say("Online xato: "+e.code,"err"));
+}
+$("onr").onclick=online;
+setInterval(()=>{if(auth.currentUser&&!document.hidden)online()},30000);
+
+/* ball */
+const uname=()=>$("user").value.trim().replace(/^@/,"").toLowerCase();
+let cur;
+$("user").oninput=()=>{
+  clearTimeout(cur);const n=uname();$("cur").textContent="";
+  if(!/^[a-z0-9_]{4,32}$/.test(n))return;
+  cur=setTimeout(()=>db.collection("ball").doc(n).get().then(d=>{
+    $("cur").textContent=d.exists?"Hozirgi ball: "+(Number(d.data().ball)||0):"Bu foydalanuvchi hali yo'q (yangi yaratiladi)";
+  }).catch(()=>{}),400);
+};
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("amt").value=b.dataset.v});
+$("add").onclick=()=>{
+  const n=uname(),v=Math.trunc(Number($("amt").value));
+  if(!/^[a-z0-9_]{4,32}$/.test(n))return say("Username noto'g'ri (4-32 belgi, lotin harf, raqam, _)","err");
+  if(!v)return say("Ball miqdorini yozing","err");
+  const r=db.collection("ball").doc(n);
+  run(db.runTransaction(async t=>{
+    const d=await t.get(r),b=(Number(d.data()&&d.data().ball)||0)+v;
+    if(b<0)throw{code:"ball yetarli emas"};
+    t.set(r,{ball:b});return b;
+  }).then(()=>{$("amt").value="";$("user").oninput()}),"@"+n+" balli yangilandi");
+};
+
+/* turnir */
 const tur=()=>db.collection("turnir").doc($("game").value);
-$("set").onclick=()=>{if(!$("sana").value)return say("Sanani yozing");run(tur().set({sana:$("sana").value,sovrin:$("sovrin").value}),"Turnir e’lon qilindi")};
-$("del").onclick=()=>run(tur().delete(),"Turnir o‘chirildi");
-const cnt=()=>db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-120000)).get().then(q=>{$("onln").textContent=q.size}).catch(e=>say("Online xato: "+e.code));
-$("onr").onclick=cnt;auth.onAuthStateChanged(a=>{if(a)cnt()});setInterval(()=>{if(auth.currentUser&&!document.hidden)cnt()},30000);
-</script></body></html>
+$("set").onclick=()=>{
+  if(!$("sana").value.trim())return say("Sanani yozing","err");
+  run(tur().set({sana:$("sana").value.trim(),sovrin:$("sovrin").value.trim()}),"Turnir e'lon qilindi");
+};
+$("del").onclick=()=>run(tur().delete(),"Turnir o'chirildi");
+let tw;
+function watchTurnir(){
+  if(tw)return;
+  tw=db.collection("turnir").onSnapshot(q=>{
+    const m={};q.forEach(d=>m[d.id]=d.data());
+    $("tlist").innerHTML=GAMES.map(g=>{const x=m[g];
+      return '<div class="row"><div>'+esc(g)+'<small>'+(x&&x.sana?esc(x.sana)+(x.sovrin?" · "+esc(x.sovrin):""):"Turnir yo'q")+'</small></div><span class="tag'+(x&&x.sana?" on":"")+'">'+(x&&x.sana?"Faol":"Yo'q")+'</span></div>';
+    }).join("");
+  },e=>say("Turnir xato: "+e.code,"err"));
+}
+</script>
+</body>
+</html>
