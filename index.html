@@ -50,7 +50,7 @@ const BALL=0;
 const SOVGA=[["🥤 Ichimlik",100],["⚡ Energetik",200],["⏱ 30 daqiqa o‘yin",300],["🕐 1 soat o‘yin",500]];
 // ============================================
 const sheet=document.getElementById("sheet"),box=document.getElementById("body");
-function open_(title,html){sheet.querySelector("h2").textContent=title;box.innerHTML=html;sheet.style.display="flex"}
+function open_(title,html){sheet.querySelector("h2").textContent=title+" · v16";box.innerHTML=html;sheet.style.display="flex"}
 sheet.onclick=e=>{if(e.target===sheet||e.target.className==="x")sheet.style.display="none"};
 function balls(){open_("Ballarni almashtirish","<p>Sizda: <b>"+BALL+" ball</b></p>"+SOVGA.map(s=>"<button>"+s[0]+" · "+s[1]+" ball</button>").join(""));
 box.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>toast(BALL<SOVGA[i][1]?"Ball yetarli emas":"Admin bilan bog‘laning"))}
