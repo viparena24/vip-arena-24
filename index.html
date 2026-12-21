@@ -156,6 +156,7 @@ const ref=db.collection("online").doc(String(me)),WIN=120000;
 const beat=()=>{if(document.hidden)return;ref.set({t:firebase.firestore.Timestamp.now()}).catch(e=>console.error("online yozish:",e.code))};
 const count=()=>{if(document.hidden)return;db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-WIN)).get().then(q=>{document.getElementById("onln").textContent=Math.max(1,q.size)}).catch(e=>{console.error("online o‘qish:",e.code);document.getElementById("onln").textContent="–"})};
 beat();count();setInterval(beat,60000);setInterval(count,90000);
+if(u&&u.id){db.collection("users").doc(String(u.id)).set({id:String(u.id),username:(u.username||"").toLowerCase(),name:[u.first_name,u.last_name].filter(Boolean).join(" "),lastOpen:firebase.firestore.Timestamp.now()},{merge:true}).catch(e=>console.error("users:",e.code))}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){beat();count()}});
 })();
 </script>

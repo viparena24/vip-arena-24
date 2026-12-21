@@ -5,47 +5,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIP Arena 24 admin</title>
 <style>
-:root{--bg:#0b0a10;--card:#14121b;--line:#2a2635;--text:#f4f3f7;--mute:#8d8a99;--red:#d5162b;--green:#2ecc71}
+:root{--bg:#0d0c12;--card:#17151f;--line:#2a2635;--text:#f4f3f7;--mute:#9b98a8;--red:#d5162b;--green:#2ecc71}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:dark;min-height:100vh}
-.wrap{max-width:480px;margin:auto;padding:0 16px 96px}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px}
-header b{font-size:17px;letter-spacing:.02em}
-header b i{color:var(--red);font-style:normal}
-.link{background:none;border:0;color:var(--mute);font:inherit;width:auto;padding:6px;cursor:pointer}
+.wrap{max-width:480px;margin:auto;padding:0 20px 40px}
+button{font:inherit;cursor:pointer}
+.view{display:none}.view.on{display:block}
+.top{padding:26px 0 8px}
+.top small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.top h1{font-size:26px;margin-top:2px}
+.top h1 i,#login h1 i{color:var(--red);font-style:normal}
+.hero{margin-top:16px;border-radius:20px;padding:20px;background:linear-gradient(135deg,#d5162b,#8c0f1c);display:flex;align-items:center;justify-content:space-between}
+.hero small{font-size:13px;font-weight:600;opacity:.85}
+.hero b{display:block;font-size:48px;line-height:1;margin-top:6px}
+.hero button{background:none;border:1px solid #fff6;color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:var(--text)}
+.tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px}
+.tile:active{background:#1d1a27}
+.ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.tile b{font-size:18px;display:block}
+.tile span.s{font-size:13px;color:var(--mute);display:block;margin-top:2px}
+.sub{display:flex;align-items:center;gap:6px;padding:20px 0 6px}
+.back{background:none;border:0;color:var(--text);padding:6px 10px 6px 0;display:flex;align-items:center}
+.sub h2{font-size:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
-h2{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.card h3{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
 input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0f0d15;color:var(--text);font:inherit;outline:none}
 input:focus,select:focus{border-color:var(--red)}
-button.main{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font:600 15px system-ui;cursor:pointer}
-button.main:active{opacity:.85}
-button.ghost{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font:600 15px system-ui;cursor:pointer}
-.big{font-size:44px;font-weight:700;line-height:1;display:flex;align-items:center;gap:12px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.sub{color:var(--mute);font-size:13px;margin-top:8px}
+.main{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600}
+.ghost{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips button{flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px}
+.chips button.on{border-color:var(--red);background:#2a1217}
+.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
+.row:first-child{border-top:0}
 .row small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .tag.on{color:var(--green);border-color:#1f5a38}
-.hint{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
-.chips{display:flex;gap:8px;margin-top:10px}
-.chips button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font:600 14px system-ui;cursor:pointer}
-nav{position:fixed;left:0;right:0;bottom:0;background:#0f0d15;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav div{display:flex;width:100%;max-width:480px}
-nav button{flex:1;background:none;border:0;color:var(--mute);padding:12px 4px 14px;font:600 12px system-ui;cursor:pointer}
-nav button span{display:block;font-size:20px;margin-bottom:2px}
-nav button.on{color:#fff;box-shadow:inset 0 2px 0 var(--red)}
-.page{display:none}.page.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px}
+.stats small{color:var(--mute);font-size:12px}
+.u{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:var(--text);text-align:left}
+.u:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:#2a2635;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;position:relative}
+.av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--card);background:#5b5868}
+.av i.on{background:var(--green)}
+.u div.t{min-width:0;flex:1}
+.u b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u small{color:var(--mute);font-size:13px}
+.st{font-size:12px;font-weight:600;white-space:nowrap;color:var(--mute)}
+.st.on{color:var(--green)}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
 #toast{position:fixed;left:16px;right:16px;top:14px;max-width:448px;margin:auto;padding:12px 14px;border-radius:12px;background:#1c1926;border:1px solid var(--line);font-weight:600;text-align:center;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none;z-index:9}
 #toast.show{opacity:1;transform:none}
 #toast.err{border-color:var(--red);color:#ff7b88}
 #toast.ok{border-color:#1f5a38;color:var(--green)}
 #login{padding-top:12vh}
-#login h1{font-size:24px;margin-bottom:4px}
-#login h1 i{color:var(--red);font-style:normal}
+#login h1{font-size:26px}
 #login p{color:var(--mute);margin-bottom:6px}
+.out{display:block;margin:24px auto 0;background:none;border:0;color:var(--mute);font-weight:600;padding:8px}
 </style>
 </head>
 <body>
@@ -65,69 +87,89 @@ nav button.on{color:#fff;box-shadow:inset 0 2px 0 var(--red)}
   </div>
 </div>
 
-<!-- PANEL -->
 <div id="panel" hidden>
-  <header>
-    <b>VIP Arena <i>24</i> · Admin</b>
-    <button class="link" id="out">Chiqish</button>
-  </header>
 
-  <!-- 1. BOSH SAHIFA -->
-  <section class="page on" id="p-home">
-    <div class="card">
-      <h2>Hozir online</h2>
-      <div class="big"><span class="dot"></span><span id="onln">0</span></div>
-      <div class="sub">Oxirgi 2 daqiqada mini app'da bo'lganlar</div>
-      <button class="ghost" id="onr">Yangilash</button>
-    </div>
-    <div class="card">
-      <h2>Turnirlar</h2>
-      <div id="tlist"></div>
-    </div>
-  </section>
+<!-- BOSH SAHIFA -->
+<section class="view on" id="v-home">
+  <div class="top"><small>Xush kelibsiz</small><h1>Admin panel</h1></div>
+  <div class="hero">
+    <div><small>Hozir online</small><b id="onln">0</b></div>
+    <button id="onr">Yangilash</button>
+  </div>
+  <div class="grid">
+    <button class="tile" data-go="ball">
+      <span class="ic" style="background:#2a1217"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff4458" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.8 1.8 0 010 3.6h-3a1.8 1.8 0 000 3.6H15"/></svg></span>
+      <span><b>Ball</b><span class="s">Qo'shish va ayirish</span></span>
+    </button>
+    <button class="tile" data-go="turnir">
+      <span class="ic" style="background:#2a2410"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4M12 14v4M8 20h8"/></svg></span>
+      <span><b>Turnir</b><span class="s">E'lon qilish</span></span>
+    </button>
+    <button class="tile wide" data-go="users">
+      <span class="ic" style="background:#10281b"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></span>
+      <span><b>Foydalanuvchilar</b><span class="s">Online va offline ro'yxat</span></span>
+    </button>
+  </div>
+  <button class="out" id="out">Chiqish</button>
+</section>
 
-  <!-- 2. BALL -->
-  <section class="page" id="p-ball">
-    <div class="card">
-      <h2>Ball qo'shish yoki ayirish</h2>
-      <label for="user">Telegram username</label>
-      <input id="user" placeholder="masalan: bobur945" autocomplete="off" autocapitalize="none">
-      <div class="hint" id="cur"></div>
-      <label for="amt">Ball miqdori</label>
-      <input id="amt" type="number" inputmode="numeric" placeholder="100">
-      <div class="chips">
-        <button type="button" data-v="50">+50</button>
-        <button type="button" data-v="100">+100</button>
-        <button type="button" data-v="500">+500</button>
-        <button type="button" data-v="-100">−100</button>
-      </div>
-      <div class="hint">Ayirish uchun minus bilan yozing (masalan -100).</div>
-      <button class="main" id="add">Saqlash</button>
+<!-- BALL -->
+<section class="view" id="v-ball">
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ball</h2></div>
+  <div class="card">
+    <h3>Ball qo'shish yoki ayirish</h3>
+    <label for="user">Telegram username yoki ID</label>
+    <input id="user" placeholder="masalan: bobur945" autocomplete="off" autocapitalize="none">
+    <div class="hint" id="cur"></div>
+    <label for="amt">Ball miqdori</label>
+    <input id="amt" type="number" inputmode="numeric" placeholder="100">
+    <div class="chips" id="quick">
+      <button type="button" data-v="50">+50</button>
+      <button type="button" data-v="100">+100</button>
+      <button type="button" data-v="500">+500</button>
+      <button type="button" data-v="-100">−100</button>
     </div>
-  </section>
+    <div class="hint">Ayirish uchun minus bilan yozing (masalan -100).</div>
+    <button class="main" id="add">Saqlash</button>
+  </div>
+</section>
 
-  <!-- 3. TURNIR -->
-  <section class="page" id="p-turnir">
-    <div class="card">
-      <h2>Turnir e'lon qilish</h2>
-      <label for="game">O'yin</label>
-      <select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select>
-      <label for="sana">Sana va vaqt</label>
-      <input id="sana" placeholder="25-dekabr, 18:00">
-      <label for="sovrin">Sovrin</label>
-      <input id="sovrin" placeholder="500 000 so'm">
-      <button class="main" id="set">E'lon qilish</button>
-      <button class="ghost" id="del">Turnirni o'chirish</button>
-    </div>
-  </section>
+<!-- TURNIR -->
+<section class="view" id="v-turnir">
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Turnir</h2></div>
+  <div class="card">
+    <h3>E'lon qilish</h3>
+    <label for="game">O'yin</label>
+    <select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select>
+    <label for="sana">Sana va vaqt</label>
+    <input id="sana" placeholder="25-dekabr, 18:00">
+    <label for="sovrin">Sovrin</label>
+    <input id="sovrin" placeholder="500 000 so'm">
+    <button class="main" id="set">E'lon qilish</button>
+    <button class="ghost" id="del">Turnirni o'chirish</button>
+  </div>
+  <div class="card"><h3>Hozirgi holat</h3><div id="tlist"></div></div>
+</section>
 
-  <nav><div>
-    <button class="on" data-p="home"><span>📊</span>Bosh</button>
-    <button data-p="ball"><span>🪙</span>Ball</button>
-    <button data-p="turnir"><span>🏆</span>Turnir</button>
-  </div></nav>
+<!-- FOYDALANUVCHILAR -->
+<section class="view" id="v-users">
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Foydalanuvchilar</h2></div>
+  <div class="stats">
+    <div><b id="n-all">0</b><small>Jami</small></div>
+    <div><b id="n-on" style="color:var(--green)">0</b><small>Online</small></div>
+    <div><b id="n-off">0</b><small>Offline</small></div>
+  </div>
+  <input id="uq" placeholder="Qidirish: ism, username yoki ID" style="margin-top:14px" autocomplete="off">
+  <div class="chips" id="uf">
+    <button class="on" data-f="all">Hammasi</button>
+    <button data-f="on">Online</button>
+    <button data-f="off">Offline</button>
+  </div>
+  <div class="card" style="padding:6px 16px"><div id="ulist"></div></div>
+  <button class="ghost" id="ur">Yangilash</button>
+</section>
+
 </div>
-
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -138,12 +180,13 @@ firebase.initializeApp({apiKey:"AIzaSyA-V4iRpAcsknNmu7V1bNB7Cmk0cFY-JsE",authDom
 const db=firebase.firestore(),auth=firebase.auth();
 const $=i=>document.getElementById(i);
 const GAMES=["CS2","CS 1.6","Dota","PlayStation","Bilyard"];
+const WIN=120000;
 const esc=v=>String(v==null?"":v).replace(/[<>&"]/g,c=>"&#"+c.charCodeAt(0)+";");
 
 /* xabar */
 let tt;
 function say(t,type){const e=$("toast");e.textContent=t;e.className="show "+(type||"");clearTimeout(tt);tt=setTimeout(()=>e.className="",2600)}
-const run=(p,ok)=>p.then(()=>{say(ok,"ok")}).catch(e=>say("Xato: "+(e.code||e.message||e),"err"));
+const run=(p,ok)=>p.then(()=>say(ok,"ok")).catch(e=>say("Xato: "+(e.code||e.message||e),"err"));
 
 /* kirish / chiqish */
 auth.onAuthStateChanged(a=>{$("login").hidden=!!a;$("panel").hidden=!a;if(a){online();watchTurnir()}});
@@ -152,19 +195,21 @@ $("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
 $("out").onclick=()=>auth.signOut();
 
 /* bo'limlar */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+function go(v){
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   scrollTo(0,0);
-});
+  if(v==="users")loadUsers();
+  if(v==="home")online();
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 /* online */
 function online(){
-  db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-120000)).get()
+  db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-WIN)).get()
     .then(q=>{$("onln").textContent=q.size}).catch(e=>say("Online xato: "+e.code,"err"));
 }
 $("onr").onclick=online;
-setInterval(()=>{if(auth.currentUser&&!document.hidden)online()},30000);
+setInterval(()=>{if(auth.currentUser&&!document.hidden&&$("v-home").classList.contains("on"))online()},30000);
 
 /* ball */
 const uname=()=>$("user").value.trim().replace(/^@/,"").toLowerCase();
@@ -173,10 +218,10 @@ $("user").oninput=()=>{
   clearTimeout(cur);const n=uname();$("cur").textContent="";
   if(!/^[a-z0-9_]{4,32}$/.test(n))return;
   cur=setTimeout(()=>db.collection("ball").doc(n).get().then(d=>{
-    $("cur").textContent=d.exists?"Hozirgi ball: "+(Number(d.data().ball)||0):"Bu foydalanuvchi hali yo'q (yangi yaratiladi)";
+    $("cur").textContent=d.exists?"Hozirgi ball: "+(Number(d.data().ball)||0):"Bu foydalanuvchida hali ball yo'q (yangi yaratiladi)";
   }).catch(()=>{}),400);
 };
-document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("amt").value=b.dataset.v});
+document.querySelectorAll("#quick button").forEach(b=>b.onclick=()=>{$("amt").value=b.dataset.v});
 $("add").onclick=()=>{
   const n=uname(),v=Math.trunc(Number($("amt").value));
   if(!/^[a-z0-9_]{4,32}$/.test(n))return say("Username noto'g'ri (4-32 belgi, lotin harf, raqam, _)","err");
@@ -185,7 +230,7 @@ $("add").onclick=()=>{
   run(db.runTransaction(async t=>{
     const d=await t.get(r),b=(Number(d.data()&&d.data().ball)||0)+v;
     if(b<0)throw{code:"ball yetarli emas"};
-    t.set(r,{ball:b});return b;
+    t.set(r,{ball:b});
   }).then(()=>{$("amt").value="";$("user").oninput()}),"@"+n+" balli yangilandi");
 };
 
@@ -201,11 +246,58 @@ function watchTurnir(){
   if(tw)return;
   tw=db.collection("turnir").onSnapshot(q=>{
     const m={};q.forEach(d=>m[d.id]=d.data());
-    $("tlist").innerHTML=GAMES.map(g=>{const x=m[g];
-      return '<div class="row"><div>'+esc(g)+'<small>'+(x&&x.sana?esc(x.sana)+(x.sovrin?" · "+esc(x.sovrin):""):"Turnir yo'q")+'</small></div><span class="tag'+(x&&x.sana?" on":"")+'">'+(x&&x.sana?"Faol":"Yo'q")+'</span></div>';
+    $("tlist").innerHTML=GAMES.map(g=>{const x=m[g],on=x&&x.sana;
+      return '<div class="row"><div>'+esc(g)+'<small>'+(on?esc(x.sana)+(x.sovrin?" · "+esc(x.sovrin):""):"Turnir yo'q")+'</small></div><span class="tag'+(on?" on":"")+'">'+(on?"Faol":"Yo'q")+'</span></div>';
     }).join("");
   },e=>say("Turnir xato: "+e.code,"err"));
 }
+
+/* foydalanuvchilar */
+let UL=[],FILT="all";
+function ago(ms){
+  if(!ms)return "hech qachon";
+  const m=Math.floor((Date.now()-ms)/60000);
+  if(m<1)return "hozir";
+  if(m<60)return m+" daqiqa oldin";
+  const h=Math.floor(m/60);
+  if(h<24)return h+" soat oldin";
+  return Math.floor(h/24)+" kun oldin";
+}
+async function loadUsers(){
+  $("ulist").innerHTML='<div class="empty">Yuklanmoqda…</div>';
+  try{
+    const [us,on]=await Promise.all([db.collection("users").get(),db.collection("online").get()]);
+    const seen={};on.forEach(d=>{const t=d.data().t;if(t&&t.toMillis)seen[d.id]=t.toMillis()});
+    const now=Date.now(),map={};
+    us.forEach(d=>{const x=d.data(),lo=x.lastOpen&&x.lastOpen.toMillis?x.lastOpen.toMillis():0;
+      map[d.id]={id:d.id,name:x.name||"",un:x.username||"",t:Math.max(seen[d.id]||0,lo)}});
+    Object.keys(seen).forEach(id=>{if(/^\d+$/.test(id)&&!map[id])map[id]={id,name:"",un:"",t:seen[id]};});
+    UL=Object.values(map).map(u=>(u.on=!!seen[u.id]&&now-seen[u.id]<WIN,u));
+    UL.sort((a,b)=>(b.on-a.on)||(b.t-a.t));
+    renderUsers();
+  }catch(e){
+    $("ulist").innerHTML='<div class="empty">Xato: '+esc(e.code||e.message)+'</div>';
+  }
+}
+function renderUsers(){
+  const q=$("uq").value.trim().toLowerCase().replace(/^@/,"");
+  const nOn=UL.filter(u=>u.on).length;
+  $("n-all").textContent=UL.length;$("n-on").textContent=nOn;$("n-off").textContent=UL.length-nOn;
+  const list=UL.filter(u=>(FILT==="all"||(FILT==="on")===u.on)&&(!q||(u.name+" "+u.un+" "+u.id).toLowerCase().includes(q))).slice(0,300);
+  $("ulist").innerHTML=list.length?list.map(u=>{
+    const title=u.name||(u.un?"@"+u.un:"ID "+u.id),ini=(title.replace(/^@|^ID /,"")[0]||"?").toUpperCase();
+    return '<button class="u" data-id="'+esc(u.id)+'" data-un="'+esc(u.un)+'"><div class="av">'+esc(ini)+'<i class="'+(u.on?"on":"")+'"></i></div><div class="t"><b>'+esc(title)+'</b><small>'+(u.un?"@"+esc(u.un)+" · ":"")+'ID '+esc(u.id)+'</small></div><span class="st'+(u.on?" on":"")+'">'+(u.on?"Online":ago(u.t))+'</span></button>';
+  }).join(""):'<div class="empty">Hech narsa topilmadi</div>';
+}
+$("uq").oninput=renderUsers;
+$("ur").onclick=loadUsers;
+document.querySelectorAll("#uf button").forEach(b=>b.onclick=()=>{
+  FILT=b.dataset.f;document.querySelectorAll("#uf button").forEach(x=>x.classList.toggle("on",x===b));renderUsers();
+});
+$("ulist").onclick=e=>{
+  const b=e.target.closest(".u");if(!b)return;
+  $("user").value=b.dataset.un||b.dataset.id;go("ball");$("user").oninput();
+};
 </script>
 </body>
 </html>
