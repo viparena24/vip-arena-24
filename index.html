@@ -35,4 +35,107 @@ function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListene
 const make=any=>({x:Math.random()*cv.width,y:any?Math.random()*cv.height:cv.height+5,v:.4+Math.random()*1.2,r:.6+Math.random()*1.6,c:Math.random()<.65?"#ff5a2a":"#4a8cff",t:Math.random()*6});
 const P=Array.from({length:50},()=>make(true));
 (function draw(){cx.clearRect(0,0,cv.width,cv.height);P.forEach((p,i)=>{p.y-=p.v;p.t+=.04;p.x+=Math.sin(p.t)*.5;if(p.y<-5)P[i]=make();
-cx.globalAlpha=Math.max(0,p.y/cv.height)*.9;cx.shadowBlur=8;cx.shadowColor=cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(draw)})();</script></body></html>
+cx.globalAlpha=Math.max(0,p.y/cv.height)*.9;cx.shadowBlur=8;cx.shadowColor=cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(draw)})();</script><div id="sheet" style="display:none"><div><button class="x">✕</button><h2></h2><div id="body"></div></div></div>
+<style>#sheet{position:fixed;inset:0;z-index:10;background:#000a;display:flex;align-items:flex-end;font:15px system-ui;color:#fff}
+#sheet>div{width:100%;max-width:520px;margin:auto auto 0;max-height:85%;overflow:auto;background:#12101a;border-top:2px solid #ff1f35;border-radius:22px 22px 0 0;padding:18px}
+#sheet button{position:static;display:block;width:100%;background:#1f1a2b;color:#fff;border:1px solid #443651;border-radius:12px;padding:13px;margin-top:8px;font:600 15px system-ui}
+#sheet .x{float:right;width:40px;margin:0;padding:8px}#sheet h2{margin:6px 0 16px}#sheet input{width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #443651;background:#07060c;color:#fff;color-scheme:dark;font:15px system-ui}
+#sheet .go{background:#d5162b}#sheet p{margin:8px 0;line-height:1.5}</style>
+<script>
+// ===== SHU YERNI O'ZINGIZ O'ZGARTIRASIZ =====
+const ADMIN="";  // admin username, @ belgisisiz
+const TURNIR={   // turnir bo'lsa: {sana:"25-dekabr, 18:00", sovrin:"500 000 so'm"}
+  "CS2":null,"CS 1.6":null,"Dota":null,"PlayStation":null,"Bilyard":null};
+const BALL=0;
+const SOVGA=[["🥤 Ichimlik",100],["⚡ Energetik",200],["⏱ 30 daqiqa o‘yin",300],["🕐 1 soat o‘yin",500]];
+// ============================================
+const sheet=document.getElementById("sheet"),box=document.getElementById("body");
+function open_(title,html){sheet.querySelector("h2").textContent=title;box.innerHTML=html;sheet.style.display="flex"}
+sheet.onclick=e=>{if(e.target===sheet||e.target.className==="x")sheet.style.display="none"};
+function balls(){open_("Ballarni almashtirish","<p>Sizda: <b>"+BALL+" ball</b></p>"+SOVGA.map(s=>"<button>"+s[0]+" · "+s[1]+" ball</button>").join(""));
+box.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>toast(BALL<SOVGA[i][1]?"Ball yetarli emas":"Admin bilan bog‘laning"))}
+function game(n){const t=TURNIR[n],book=["CS2","CS 1.6","Dota"].includes(n);
+open_(n,(t?"<p>🏆 Turnir bor: <b>"+t.sana+"</b></p><p>💰 Sovrin: <b>"+t.sovrin+"</b></p>":"<p>🏆 Hozircha turnir yo‘q</p>")+(book?'<p><b>Joy bron qilish</b></p><input type="datetime-local" id="when" aria-label="Sana va vaqt"><button class="go" id="bron">Bron qilish</button>':""));
+if(book)document.getElementById("bron").onclick=()=>{const w=document.getElementById("when").value;if(!w)return toast("Sana va vaqtni tanlang");if(!ADMIN)return toast("Admin hali ulanmagan");
+const url="https://t.me/"+ADMIN+"?text="+encodeURIComponent("Bron: "+n+", "+w.replace("T"," "));tg?.openTelegramLink?tg.openTelegramLink(url):location.href=url}}
+function toast(m){const e=document.getElementById("msg");e.textContent=m;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",2000)}
+document.querySelectorAll("#games .g").forEach(b=>b.onclick=()=>game(b.ariaLabel));
+const plus=document.querySelector('[aria-label="Ball qo‘shish"]');plus.onclick=balls;
+Object.assign(plus.style,{left:"58%",width:"39%"});
+</script>
+<div id="msg" role="status" style="display:none;position:fixed;left:16px;right:16px;top:16px;z-index:20;background:#1f1a2b;color:#fff;border:1px solid #ff1f35;border-radius:12px;padding:12px;text-align:center;font:600 14px system-ui"></div>
+<div class="page" id="p1" hidden><h2>Barcha o‘yinlar</h2><div id="all"></div></div>
+<div class="page" id="p2" hidden><h2>Profil</h2><div id="ava"></div><h3 id="pname">Mehmon</h3><p>🏆 Reyting: <b>0</b></p>
+<label>Login<input id="login" autocomplete="off"></label><label>Parol<input id="pass" type="password" autocomplete="off"></label>
+<button id="eye">Parolni ko‘rsatish</button><button id="save">Saqlash</button></div>
+<div id="tabs"><button class="on">🏠<br>Bosh sahifa</button><button>🎮<br>O‘yinlar</button><button>👤<br>Profil</button></div>
+<style>#app>.b:last-child{visibility:hidden}
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);background:#100e18;border-top:1px solid #443651;border-radius:18px 18px 0 0;z-index:4;padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{position:static;border-radius:0;padding:12px 0;color:#9a9ab0;font:600 13px/1.6 system-ui}#tabs .on{color:#ff1f35;box-shadow:inset 0 3px #ff1f35}
+.page{position:fixed;inset:0 0 70px;max-width:520px;margin:auto;overflow:auto;background:#0a0810;z-index:3;padding:18px;color:#fff;font:15px system-ui;text-align:center}
+.page[hidden]{display:none}.page h2,.page h3,.page p{margin:6px 0 14px}
+.page button{position:static;display:block;width:100%;background:#1c1826;color:#fff;border:1px solid #443651;border-radius:14px;padding:14px;margin-top:10px;font:700 16px system-ui}
+#all button{padding:24px;text-align:left;border-color:#ff1f35;font-size:19px}
+#ava{width:96px;height:96px;margin:auto;border-radius:50%;border:3px solid #ff1f35;background:#1c1826 center/cover;font:700 40px/96px system-ui}
+.page label{display:block;text-align:left;margin-top:10px}.page input{display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:4px;border-radius:12px;border:1px solid #443651;background:#14111d;color:#fff;font:15px system-ui}
+.page #save{background:#d5162b}</style>
+<script>
+// Klubdagi barcha o'yinlar: yangisini shu ro'yxatga qo'shing
+const OYINLAR=["CS2","CS 1.6","Dota","PlayStation","Bilyard"];
+const all=document.getElementById("all");
+OYINLAR.forEach(n=>{const b=document.createElement("button");b.textContent="🎮 "+n;b.onclick=()=>{if(!(n in TURNIR))TURNIR[n]=null;game(n)};all.appendChild(b)});
+const tabs=[...document.querySelectorAll("#tabs button")];
+function tab(i){tabs.forEach((t,j)=>t.classList.toggle("on",i===j));[1,2].forEach(k=>document.getElementById("p"+k).hidden=k!==i)}
+tabs.forEach((t,i)=>t.onclick=()=>tab(i));
+document.querySelector('[aria-label="Barchasi"]').onclick=()=>tab(1);
+const who=u?(u.username?"@"+u.username:u.first_name):"Mehmon",ava=document.getElementById("ava");
+document.getElementById("pname").textContent=who;
+if(u?.photo_url)ava.style.backgroundImage="url('"+u.photo_url+"')";else ava.textContent=who.replace("@","")[0].toUpperCase();
+const lg=document.getElementById("login"),pw=document.getElementById("pass"),key="vip-login-"+(u?.id||"guest");
+try{const d=JSON.parse(localStorage.getItem(key));if(d){lg.value=d.l;pw.value=d.p}}catch(e){}
+document.getElementById("save").onclick=()=>{try{localStorage.setItem(key,JSON.stringify({l:lg.value,p:pw.value}));toast("Saqlandi")}catch(e){toast("Saqlab bo‘lmadi")}};
+document.getElementById("eye").onclick=e=>{const h=pw.type==="password";pw.type=h?"text":"password";e.target.textContent=h?"Parolni yashirish":"Parolni ko‘rsatish"};
+</script>
+<script>
+(()=>{const K="#06050a",L="#fff";
+const P=(d,f=K,o=1)=>`<path d="${d}" fill="${f}" opacity="${o}"/>`,C=(x,y,r,f,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`,S=(d,w=2,c=L,o=.8)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`;
+const hills=P("M0 150L40 115 70 135 110 100 150 140V200H0Z",K,.6)+P("M0 175L50 150 100 170 150 145V200H0Z");
+const SC={aim:hills+S("M75 40v26M75 104v26M30 85h26M94 85h26",2)+S("M75 53a32 32 0 1 0 .1 0",1.5)+C(75,85,2.5,"#ff2a3d"),
+myth:C(100,55,28,L,.8)+hills+P("M72 45l6 0 2 90h-10zM58 133h34v7H58zM72 140h6v28h-6z"),
+city:C(75,95,40,"#ffd27a",.85)+P("M0 200V120h18V95h20v45h12V70h24v60h14v-35h22v30h16v-55h24V200Z"),
+ball:P("M10 30h30v12H10zM110 30h30v12h-30z",L,.9)+P("M25 42L5 150h60zM125 42L85 150h60z",L,.12)+P("M0 150h150v50H0z","#0d5a2c")+S("M0 172h150M75 150v50",1.5,L,.5)+C(75,128,18,L)+P("M75 118l10 7-4 11h-12l-4-11z"),
+ring:P("M75 0L20 165h110Z",L,.14)+S("M0 120h150M0 140h150M0 160h150",3,"#ff2a3d")+S("M12 100v80M138 100v80",7,K,1)+P("M0 172h150v28H0z"),
+road:C(75,95,30,"#ffb05a",.8)+P("M0 110h150v90H0z")+P("M70 110h10l60 90H10z","#1b1a24")+S("M75 118v10M75 140v18M75 172v28",3,"#ffd27a"),
+tank:hills+P("M28 152h94l-10 22H40zM48 132h46l8 20H42zM92 136h50v6H92z")+[45,62,79,96,111].map(x=>C(x,172,8,"#333")).join(""),
+block:[[10,140],[40,140],[40,110],[70,140],[100,140],[100,110],[100,80],[130,140]].map(([x,y])=>P(`M${x-10} ${y}h29v29h-29z`,"#1c3b22")+P(`M${x-10} ${y}h29v7h-29z`,"#5fbf55")).join("")+P("M25 35h22v22H25z","#ffe27a"),
+drop:hills+P("M45 75Q75 30 105 75Z",L,.9)+S("M45 75l28 38M105 75l-28 38M75 75v38",1)+P("M71 112h8l4 16-5-3-3 14-3-14-5 3z")};
+const MAP={"CS2":["aim",22],"CS 1.6":["aim",210],"Valorant":["aim",350],"Warface":["aim",90],"Dota":["myth",355],"God of War":["myth",200],"GTA V":["city",300],"EA FC":["ball",215],"NBA 2K":["ring",25],"Mortal Kombat":["ring",40],"Tekken":["ring",265],"UFC":["ring",0],"Need for Speed":["road",250],"World of Tanks":["tank",75],"Minecraft":["block",200],"PUBG":["drop",35],"Fortnite":["drop",270]};
+window.cover=function(n){const [k,h]=MAP[n]||["aim",220];return "url(\"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 200"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="hsl(${h},75%,12%)"/><stop offset=".7" stop-color="hsl(${h},80%,42%)"/></linearGradient><linearGradient id="d" x2="0" y2="1"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".9"/></linearGradient></defs><rect width="150" height="200" fill="url(#g)"/>${SC[k]}<rect width="150" height="200" fill="url(#d)"/></svg>`)+"\") center/cover"}
+})();
+</script>
+<style>
+#all{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#seg .on{background:#d5162b}#seg button{margin:0}
+#all button{aspect-ratio:3/4;margin:0;padding:10px;display:flex;align-items:flex-end;font-size:15px;background:linear-gradient(160deg,#3a1020,#101a48) center/cover;border-color:#443651;text-shadow:0 1px 6px #000,0 0 3px #000}
+#p2{text-align:left}#p2 h2{text-align:center}
+.hero{background:linear-gradient(135deg,#4a0b18,#14111d 55%,#0f1c52);border:1px solid #ff1f3580;border-radius:22px;padding:20px;text-align:center}
+.hero h3{margin:10px 0 2px}.hero span{color:#ffc21a;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div,.acc{background:#14111d;border:1px solid #33283c;border-radius:16px;padding:12px}.stats div{text-align:center;color:#9a9ab0;font-size:12px}.stats b{display:block;color:#fff;font-size:20px}
+</style><script>
+// ===== O'YINLAR: nomi va rasm fayli (rasmni GitHub'ga index.html yoniga yuklang) =====
+const LIB={"Kompyuter":[["CS2","cs2.jpg","🔫"],["CS 1.6","cs16.jpg","💣"],["Dota","dota.jpg","⚔️"],["GTA V","gta5.jpg","🚗"],["Valorant","valorant.jpg","🎯"],["PUBG","pubg.jpg","🪂"],["Fortnite","fortnite.jpg","🏗️"],["Warface","warface.jpg","🪖"],["World of Tanks","wot.jpg","🛡️"],["Minecraft","minecraft.jpg","⛏️"]],
+"PlayStation":[["EA FC","fc.jpg","⚽"],["Mortal Kombat","mk.jpg","🐉"],["Tekken","tekken.jpg","🥊"],["UFC","ufc.jpg","🤼"],["GTA V","gta5.jpg","🚗"],["NBA 2K","nba.jpg","🏀"],["Need for Speed","nfs.jpg","🏎️"],["God of War","gow.jpg","🪓"]]};
+document.querySelector("#p1 h2").textContent="O‘yinlar";
+const seg=document.createElement("div");seg.id="seg";all.before(seg);
+function show(k){all.innerHTML="";[...seg.children].forEach(b=>b.classList.toggle("on",b.textContent===k));
+LIB[k].forEach(([n,f,ic],i)=>{const b=document.createElement("button");b.textContent=n;b.style.background=cover(n);const im=new Image();im.onload=()=>{b.style.background="url('"+f+"') center/cover"};im.src=f;
+b.onclick=()=>{if(!(n in TURNIR))TURNIR[n]=null;game(n)};all.appendChild(b)})}
+Object.keys(LIB).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>show(k);seg.appendChild(b)});show("Kompyuter");
+const p2=document.getElementById("p2"),q=id=>document.getElementById(id);
+const hero=document.createElement("div");hero.className="hero";const vip=document.createElement("span");vip.textContent="👑 VIP a’zo";hero.append(ava,q("pname"),vip);
+const st=document.createElement("div");st.className="stats";st.innerHTML="<div><b>0</b>Reyting</div><div><b>"+BALL+"</b>Ball</div><div><b>0</b>Turnirlar</div>";
+const acc=document.createElement("div");acc.className="acc";acc.innerHTML="<b>Klub akkaunti</b>";
+p2.querySelectorAll("label").forEach(l=>acc.append(l));acc.append(q("eye"),q("save"));
+p2.querySelector("p").remove();p2.append(hero,st,acc);
+</script></body></html>
