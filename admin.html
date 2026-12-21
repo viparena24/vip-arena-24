@@ -3,6 +3,7 @@
 <h1>Admin panel</h1><p id="msg" role="status"></p>
 <div id="login"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Parol"><button id="in">Kirish</button></div>
 <div id="panel" hidden>
+<h2>Online</h2><p>🟢 Hozir online: <b id="onln">0</b> <button id="onr" style="width:auto;padding:6px 12px;margin-left:8px">Yangilash</button></p>
 <h2>Ball qo‘shish</h2><input id="user" placeholder="Telegram username"><input id="amt" type="number" placeholder="Ball (ayirish uchun -100)"><button id="add">Saqlash</button>
 <h2>Turnir</h2><select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select><input id="sana" placeholder="Sana: 25-dekabr, 18:00"><input id="sovrin" placeholder="Sovrin"><button id="set">E’lon qilish</button><button id="del">Turnirni o‘chirish</button>
 <button id="out">Chiqish</button></div>
@@ -21,4 +22,6 @@ run(db.runTransaction(async t=>{const d=await t.get(r),b=(d.data()?.ball||0)+v;i
 const tur=()=>db.collection("turnir").doc($("game").value);
 $("set").onclick=()=>{if(!$("sana").value)return say("Sanani yozing");run(tur().set({sana:$("sana").value,sovrin:$("sovrin").value}),"Turnir e’lon qilindi")};
 $("del").onclick=()=>run(tur().delete(),"Turnir o‘chirildi");
+const cnt=()=>db.collection("online").where("t",">",firebase.firestore.Timestamp.fromMillis(Date.now()-120000)).get().then(q=>{$("onln").textContent=q.size}).catch(e=>say("Online xato: "+e.code));
+$("onr").onclick=cnt;auth.onAuthStateChanged(a=>{if(a)cnt()});setInterval(()=>{if(auth.currentUser&&!document.hidden)cnt()},30000);
 </script></body></html>
