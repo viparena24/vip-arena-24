@@ -46,16 +46,17 @@ cx.globalAlpha=Math.max(0,p.y/cv.height)*.9;cx.shadowBlur=8;cx.shadowColor=cx.fi
 const ADMIN="Bobur945";  // admin username, @ belgisisiz
 const TURNIR={   // turnir bo'lsa: {sana:"25-dekabr, 18:00", sovrin:"500 000 so'm"}
   "CS2":null,"CS 1.6":null,"Dota":null,"PlayStation":null,"Bilyard":null};
-const BALL=0;
+let BALL=0;
 const SOVGA=[["🥤 Ichimlik",100],["⚡ Energetik",200],["⏱ 30 daqiqa o‘yin",300],["🕐 1 soat o‘yin",500]];
 // ============================================
 const sheet=document.getElementById("sheet"),box=document.getElementById("body");
-function open_(title,html){sheet.querySelector("h2").textContent=title+" · v16";box.innerHTML=html;sheet.style.display="flex"}
+function open_(title,html){sheet.querySelector("h2").textContent=title+" · v17";box.innerHTML=html;sheet.style.display="flex"}
 sheet.onclick=e=>{if(e.target===sheet||e.target.className==="x")sheet.style.display="none"};
 function balls(){open_("Ballarni almashtirish","<p>Sizda: <b>"+BALL+" ball</b></p>"+SOVGA.map(s=>"<button>"+s[0]+" · "+s[1]+" ball</button>").join(""));
 box.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>toast(BALL<SOVGA[i][1]?"Ball yetarli emas":"Admin bilan bog‘laning"))}
+function esc(v){return String(v||"").replace(/[<>&]/g,c=>"&#"+c.charCodeAt(0)+";")}
 function game(n){const t=TURNIR[n],book=["CS2","CS 1.6","Dota"].includes(n);
-open_(n,(t?"<p>🏆 Turnir bor: <b>"+t.sana+"</b></p><p>💰 Sovrin: <b>"+t.sovrin+"</b></p>":"<p>🏆 Hozircha turnir yo‘q</p>")+(book?'<p><b>Joy bron qilish</b></p><input type="datetime-local" id="when" aria-label="Sana va vaqt"><button class="go" id="bron">Bron qilish</button>':""));
+open_(n,(t?"<p>🏆 Turnir bor: <b>"+esc(t.sana)+"</b></p><p>💰 Sovrin: <b>"+esc(t.sovrin)+"</b></p>":"<p>🏆 Hozircha turnir yo‘q</p>")+(book?'<p><b>Joy bron qilish</b></p><input type="datetime-local" id="when" aria-label="Sana va vaqt"><button class="go" id="bron">Bron qilish</button>':""));
 if(book)document.getElementById("bron").onclick=()=>{const w=document.getElementById("when").value;if(!w)return toast("Sana va vaqtni tanlang");if(!ADMIN)return toast("Admin hali ulanmagan");
 const url="https://t.me/"+ADMIN+"?text="+encodeURIComponent("Bron: "+n+", "+w.replace("T"," "));tg?.openTelegramLink?tg.openTelegramLink(url):location.href=url}}
 function toast(m){const e=document.getElementById("msg");e.textContent=m;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",2000)}
@@ -138,4 +139,10 @@ const st=document.createElement("div");st.className="stats";st.innerHTML="<div><
 const acc=document.createElement("div");acc.className="acc";acc.innerHTML="<b>Klub akkaunti</b>";
 p2.querySelectorAll("label").forEach(l=>acc.append(l));acc.append(q("eye"),q("save"));
 p2.querySelector("p").remove();p2.append(hero,st,acc);
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
+firebase.initializeApp({apiKey:"AIzaSyA-V4iRpAcsknNmu7V1bNB7Cmk0cFY-JsE",authDomain:"vip-arena-24-155ed.firebaseapp.com",projectId:"vip-arena-24-155ed",appId:"1:656361938680:web:bb7da9b0b6945629a9250d"});
+const db=firebase.firestore();
+db.collection("turnir").onSnapshot(q=>q.forEach(d=>{const x=d.data();TURNIR[d.id]=x.sana?x:null}),()=>{});
+if(u?.username)db.collection("ball").doc(u.username.toLowerCase()).onSnapshot(d=>{BALL=Number(d.data()?.ball)||0;
+document.querySelectorAll("#app .t:not(#name), .stats div:nth-child(2) b").forEach(e=>e.textContent=BALL)},()=>{});
 </script></body></html>

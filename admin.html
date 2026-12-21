@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIP Arena 24 admin</title>
+<style>body{background:#07060c;color:#fff;font:16px system-ui;max-width:440px;margin:auto;padding:16px;color-scheme:dark}input,select,button{width:100%;box-sizing:border-box;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #443651;background:#14111d;color:#fff;font:inherit}button{background:#d5162b}h2{margin-top:28px}#msg{position:sticky;top:0;background:#14111d;padding:8px}</style></head><body>
+<h1>Admin panel</h1><p id="msg" role="status"></p>
+<div id="login"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Parol"><button id="in">Kirish</button></div>
+<div id="panel" hidden>
+<h2>Ball qo‘shish</h2><input id="user" placeholder="Telegram username"><input id="amt" type="number" placeholder="Ball (ayirish uchun -100)"><button id="add">Saqlash</button>
+<h2>Turnir</h2><select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select><input id="sana" placeholder="Sana: 25-dekabr, 18:00"><input id="sovrin" placeholder="Sovrin"><button id="set">E’lon qilish</button><button id="del">Turnirni o‘chirish</button>
+<button id="out">Chiqish</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script>
+firebase.initializeApp({apiKey:"AIzaSyA-V4iRpAcsknNmu7V1bNB7Cmk0cFY-JsE",authDomain:"vip-arena-24-155ed.firebaseapp.com",projectId:"vip-arena-24-155ed",appId:"1:656361938680:web:bb7da9b0b6945629a9250d"});
+const db=firebase.firestore();
+const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t,auth=firebase.auth();
+auth.onAuthStateChanged(a=>{$("login").hidden=!!a;$("panel").hidden=!a});
+const run=(p,ok)=>p.then(()=>say(ok)).catch(e=>say("Xato: "+e.code));
+$("in").onclick=()=>run(auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value),"Kirdingiz");
+$("out").onclick=()=>auth.signOut();
+$("add").onclick=()=>{const n=$("user").value.trim().replace("@","").toLowerCase(),v=Math.trunc(Number($("amt").value));
+if(!/^[a-z0-9_]{4,32}$/.test(n)||!v)return say("Username va ballni to‘g‘ri kiriting");
+const r=db.collection("ball").doc(n);
+run(db.runTransaction(async t=>{const d=await t.get(r),b=(d.data()?.ball||0)+v;if(b<0)throw{code:"ball yetarli emas"};t.set(r,{ball:b})}),"@"+n+" balli yangilandi")};
+const tur=()=>db.collection("turnir").doc($("game").value);
+$("set").onclick=()=>{if(!$("sana").value)return say("Sanani yozing");run(tur().set({sana:$("sana").value,sovrin:$("sovrin").value}),"Turnir e’lon qilindi")};
+$("del").onclick=()=>run(tur().delete(),"Turnir o‘chirildi");
+</script></body></html>
