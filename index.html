@@ -50,7 +50,7 @@ let BALL=0;
 const SOVGA=[["🥤 Ichimlik",100],["⚡ Energetik",200],["⏱ 30 daqiqa o‘yin",300],["🕐 1 soat o‘yin",500]];
 // ============================================
 const sheet=document.getElementById("sheet"),box=document.getElementById("body");
-function open_(title,html){sheet.querySelector("h2").textContent=title+" · v18";box.innerHTML=html;sheet.style.display="flex"}
+function open_(title,html){sheet.querySelector("h2").textContent=title+" · v19";box.innerHTML=html;sheet.style.display="flex"}
 sheet.onclick=e=>{if(e.target===sheet||e.target.className==="x")sheet.style.display="none"};
 function balls(){open_("Ballarni almashtirish","<p>Sizda: <b>"+BALL+" ball</b></p>"+SOVGA.map(s=>"<button>"+s[0]+" · "+s[1]+" ball</button>").join(""));
 box.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>toast(BALL<SOVGA[i][1]?"Ball yetarli emas":"Admin bilan bog‘laning"))}
@@ -286,6 +286,70 @@ db.collection("turnirlar").onSnapshot(q=>{
   /* keshdan emas, serverdan kelgan ma'lumot bilan */
   if(!(q.metadata&&q.metadata.fromCache))news();
 },err=>{console.error("turnirlar:",err.code,err.message);toast("Turnir o'qilmadi: "+err.code)});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+.qrbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+#sheet .qrbar button,.page .qrbar button{margin:0;padding:13px 6px;background:#d5162b;border-color:#d5162b;font-size:14px}
+#myqr{display:block;width:220px;max-width:80%;margin:auto;background:#fff;border-radius:14px}
+#myqr-t{text-align:center;font-weight:700}
+</style>
+<script>
+/* ===== MENING QR KODIM VA SKANER ===== */
+(function(){
+const uid=u&&u.id?String(u.id):"",un=u&&u.username?u.username.toLowerCase():"";
+const say=m=>{tg?.initData&&tg.isVersionAtLeast("6.2")?tg.showAlert(m):alert(m)};
+let watching=null,claiming=false;
+function myQr(){
+  if(!uid&&!un)return say("QR kod faqat Telegram ichida ishlaydi");
+  if(typeof qrcode!=="function")return say("QR yuklanmadi. Ilovani qayta oching.");
+  const q=qrcode(0,"M");q.addData("va24:u:"+un+":"+uid);q.make();
+  open_("Mening QR kodim",'<img id="myqr" alt="QR kod" src="'+q.createDataURL(8,16)+'"><p id="myqr-t"></p><p style="color:#a5a2b5;text-align:center">Ball ishlatish uchun adminga ko\'rsating</p>');
+  watching=BALL;show();
+}
+function show(){const e=document.getElementById("myqr-t");if(e)e.textContent=(un?"@"+un:"ID "+uid)+" · "+BALL+" ball"}
+/* QR ochiq turganda balans o'zgarsa */
+setInterval(()=>{
+  if(!document.getElementById("myqr")||sheet.style.display!=="flex"){watching=null;return}
+  if(watching!==null&&BALL!==watching){const d=BALL-watching;watching=BALL;show();toast("✅ Tasdiqlandi: "+(d>0?"+":"−")+Math.abs(d)+" ball")}
+},400);
+async function claim(code){
+  const id0=un||uid;if(!id0)return say("Faqat Telegram ichida ishlaydi");
+  if(claiming)return;claiming=true;
+  const k=db.collection("kod").doc(code);
+  try{
+    const res=await db.runTransaction(async t=>{
+      const kd=await t.get(k),x=kd.exists&&kd.data();
+      if(!x)throw{code:"not-found"};
+      if(x.used)throw{code:"used"};
+      if(x.exp.toMillis()<Date.now()-60000)throw{code:"expired"};
+      const ids=[un,uid].filter(Boolean),docs=[];
+      for(const i of ids)docs.push(await t.get(db.collection("ball").doc(i)));
+      const at=docs.findIndex(d=>d.exists),id=ids[at<0?0:at],total=(at<0?0:Number(docs[at].data().ball)||0)+x.v;
+      t.set(db.collection("ball").doc(id),{ball:total,kod:code});
+      t.update(k,{used:true,by:id});
+      return {v:x.v,total};
+    });
+    open_("Tasdiqlandi",'<div style="text-align:center"><div style="font-size:64px">✅</div><h2 style="color:#2ecc71">+'+res.v+' ball</h2><p>Yangi balans: <b>'+res.total+'</b></p></div>');
+  }catch(e){
+    say({"not-found":"QR kod topilmadi yoki bekor qilingan",used:"Bu QR allaqachon ishlatilgan",expired:"QR eskirgan, admindan yangisini so'rang","permission-denied":"QR eskirgan yoki ishlatilgan"}[e.code]||"Xato: "+(e.code||e.message));
+  }
+  claiming=false;
+}
+function scan(){
+  if(!tg?.initData||!tg.showScanQrPopup||!tg.isVersionAtLeast("6.4"))return say("Skaner Telegram'ning telefondagi yangi versiyasida ishlaydi");
+  let done=false;
+  tg.showScanQrPopup({text:"Admin ko'rsatgan QR kodni skanerlang"},data=>{
+    const m=/^va24:k:([A-Za-z0-9]{10,40})$/.exec(data||"");
+    if(!m||done)return done;
+    done=true;claim(m[1]);return true;
+  });
+}
+const bar=()=>{const d=document.createElement("div");d.className="qrbar";
+  [["🔳 Mening QR kodim",myQr],["📷 Skaner",scan]].forEach(([t,f])=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;d.appendChild(b)});return d};
+document.querySelector("#p2 .stats").after(bar());
+const oldBalls=plus.onclick;plus.onclick=()=>{oldBalls();box.prepend(bar())};
 })();
 </script>
 </body></html>

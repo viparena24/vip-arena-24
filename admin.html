@@ -78,6 +78,9 @@ input:focus,select:focus{border-color:var(--red)}
 .champ{font-size:22px;font-weight:700;text-align:center}
 .danger{border-color:var(--red);color:#ff7b88}
 .sub h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s-video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000;margin-top:10px;border:2px solid var(--line)}
+#q-img{width:100%;max-width:280px;margin-top:12px;border-radius:14px;background:#fff}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -114,6 +117,14 @@ input:focus,select:focus{border-color:var(--red)}
     <button class="tile" data-go="turnir">
       <span class="ic" style="background:#2a2410"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4M12 14v4M8 20h8"/></svg></span>
       <span><b>Turnir</b><span class="s">E'lon qilish</span></span>
+    </button>
+    <button class="tile" data-go="scan">
+      <span class="ic" style="background:#2a1217"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff4458" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg></span>
+      <span><b>Skaner</b><span class="s">Ball ayirish, qo'shish</span></span>
+    </button>
+    <button class="tile" data-go="qr">
+      <span class="ic" style="background:#10281b"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h1"/></svg></span>
+      <span><b>QR ball</b><span class="s">QR orqali berish</span></span>
     </button>
     <button class="tile wide" data-go="users">
       <span class="ic" style="background:#10281b"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg></span>
@@ -173,6 +184,28 @@ input:focus,select:focus{border-color:var(--red)}
   <div id="tbody"></div>
 </section>
 
+<section class="view" id="v-scan">
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Skaner</h2></div>
+  <div class="hint" id="s-msg"></div>
+  <div id="s-cam"><video id="s-video" playsinline muted></video><button class="ghost" id="s-again">Kamerani qayta ochish</button></div>
+  <div class="card" id="s-user" hidden>
+    <div class="champ" id="s-name"></div><div class="hint" style="text-align:center">Balans: <b id="s-bal">0</b> ball</div>
+    <label for="s-amt">Ball soni</label><input id="s-amt" type="number" min="1" inputmode="numeric" placeholder="100">
+    <button class="main" id="s-minus">− Ayirish</button><button class="main" id="s-plus" style="background:#178a4a">+ Qo'shish</button>
+  </div>
+  <div class="card" id="s-ok" hidden style="text-align:center"><div style="font-size:52px">✅</div><div class="champ">Tasdiqlandi <span id="s-done"></span></div><div class="hint" id="s-left"></div><button class="main" id="s-next">Yana skanerlash</button></div>
+</section>
+
+<section class="view" id="v-qr">
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>QR ball</h2></div>
+  <div class="card">
+    <label for="q-amt" style="margin-top:0">Nechta ball berasiz?</label><input id="q-amt" type="number" min="1" inputmode="numeric" placeholder="200">
+    <button class="main" id="q-make">QR chiqarish</button>
+  </div>
+  <div class="card" id="q-box" hidden style="text-align:center"><div class="champ" id="q-val" style="color:var(--green)"></div><img id="q-img" alt="Ball QR kodi"></div>
+  <div class="hint" id="q-state" style="text-align:center"></div>
+</section>
+
 <!-- FOYDALANUVCHILAR -->
 <section class="view" id="v-users">
   <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Foydalanuvchilar</h2></div>
@@ -194,6 +227,8 @@ input:focus,select:focus{border-color:var(--red)}
 </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -527,6 +562,100 @@ $("ulist").onclick=e=>{
   const b=e.target.closest(".u");if(!b)return;
   $("user").value=b.dataset.un||b.dataset.id;go("ball");$("user").oninput();
 };
+/* ===== SKANER VA QR BALL ===== */
+let cam=null,raf=0,scanId=null,qrUn=null,qrTm=0,qrRef=null,scanGen=0;
+const canv=document.createElement("canvas"),cctx=canv.getContext("2d",{willReadFrequently:true});
+function stopCam(){scanGen++;cancelAnimationFrame(raf);if(cam)cam.getTracks().forEach(t=>t.stop());cam=null}
+async function startScan(){
+  stopCam();const gen=scanGen;scanId=null;
+  $("s-cam").hidden=false;$("s-user").hidden=true;$("s-ok").hidden=true;$("s-msg").textContent="Foydalanuvchining QR kodini kameraga tuting";
+  if(typeof jsQR!=="function")return $("s-msg").textContent="Skaner yuklanmadi. Internetni tekshirib, sahifani yangilang.";
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    if(gen!==scanGen)return s.getTracks().forEach(t=>t.stop());
+    cam=s;const v=$("s-video");v.srcObject=s;await v.play();tick(gen);
+  }catch(e){$("s-msg").textContent="Kamera ochilmadi. Brauzer sozlamasida kameraga ruxsat bering."}
+}
+function tick(gen){
+  if(gen!==scanGen)return;
+  const v=$("s-video");
+  if(v.readyState>=2&&v.videoWidth){
+    const k=Math.min(1,640/v.videoWidth);canv.width=v.videoWidth*k;canv.height=v.videoHeight*k;
+    cctx.drawImage(v,0,0,canv.width,canv.height);
+    const r=jsQR(cctx.getImageData(0,0,canv.width,canv.height).data,canv.width,canv.height);
+    const m=r&&/^va24:u:([a-z0-9_]{0,32}):(\d{0,20})$/.exec(r.data);
+    if(m&&(m[1]||m[2])){stopCam();return found(m[1],m[2])}
+    if(r&&r.data)$("s-msg").textContent="Bu foydalanuvchi QR kodi emas";
+  }
+  raf=requestAnimationFrame(()=>tick(gen));
+}
+async function found(un,uid){
+  const gen=scanGen;$("s-msg").textContent="Yuklanmoqda…";
+  try{
+    const user=uid?await db.collection("users").doc(uid).get():null,u=user&&user.exists?user.data():{};
+    if(user&&user.exists)un=u.username||"";
+    const ids=[un,uid].filter(Boolean),docs=await Promise.all(ids.map(i=>db.collection("ball").doc(i).get()));
+    const at=docs.findIndex(d=>d.exists);
+    if(gen!==scanGen)return;
+    scanId=ids[at<0?0:at];
+    $("s-name").textContent=(u.name?u.name+" · ":"")+(un?"@"+un:"ID "+uid);
+    $("s-bal").textContent=at<0?0:Number(docs[at].data().ball)||0;
+    $("s-amt").value="";$("s-cam").hidden=true;$("s-user").hidden=false;$("s-msg").textContent="";
+  }catch(e){$("s-msg").textContent="Xato: "+(e.code||e.message)}
+}
+let busy=false;
+async function change(sign){
+  const v=Number($("s-amt").value);
+  if(busy||!scanId)return;
+  if(!Number.isInteger(v)||v<=0)return say("Ball sonini yozing","err");
+  busy=true;const r=db.collection("ball").doc(scanId),who=$("s-name").textContent;
+  try{
+    const left=await db.runTransaction(async t=>{
+      const d=await t.get(r),b=(Number(d.data()&&d.data().ball)||0)+sign*v;
+      if(b<0)throw{code:"ball yetarli emas"};
+      t.set(r,{ball:b});return b;
+    });
+    scanId=null;$("s-user").hidden=true;$("s-ok").hidden=false;
+    $("s-done").textContent=(sign>0?"+":"−")+v+" ball";$("s-left").textContent=who+" · balans: "+left;
+  }catch(e){say("Xato: "+(e.code||e.message),"err")}
+  busy=false;
+}
+function dropQr(){
+  if(qrUn)qrUn();qrUn=null;clearInterval(qrTm);
+  if(qrRef){qrRef.delete().catch(()=>{});qrRef=null}
+  $("q-box").hidden=true;$("q-state").textContent="";
+}
+async function makeQr(){
+  const v=Number($("q-amt").value);
+  if(!Number.isInteger(v)||v<=0||v>1000000)return say("Ball sonini yozing","err");
+  if(typeof qrcode!=="function")return say("QR kutubxonasi yuklanmadi, sahifani yangilang","err");
+  dropQr();
+  const ref=db.collection("kod").doc(),end=Date.now()+120000;qrRef=ref;
+  $("q-state").textContent="Tayyorlanmoqda…";
+  try{await ref.set({v,used:false,by:null,exp:firebase.firestore.Timestamp.fromMillis(end)})}
+  catch(e){if(qrRef===ref){qrRef=null;$("q-state").textContent="";say("Xato: "+(e.code||e.message)+" (Rules yangilanganmi?)","err")}return}
+  if(qrRef!==ref)return;
+  const q=qrcode(0,"M");q.addData("va24:k:"+ref.id);q.make();
+  $("q-img").src=q.createDataURL(8,16);$("q-val").textContent="+"+v+" ball";$("q-box").hidden=false;
+  const clock=()=>{
+    const s=Math.ceil((end-Date.now())/1000);
+    if(s<=0){dropQr();$("q-state").textContent="Vaqt tugadi. Yangi QR chiqaring.";return}
+    $("q-state").textContent="Bir martalik · "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  };
+  clock();qrTm=setInterval(clock,1000);
+  qrUn=ref.onSnapshot(d=>{
+    const x=d.exists&&d.data();if(!x||!x.used)return;
+    qrUn();qrUn=null;clearInterval(qrTm);qrRef=null;$("q-box").hidden=true;$("q-amt").value="";
+    $("q-state").textContent="✅ Tasdiqlandi: +"+v+" ball → "+x.by;say("Tasdiqlandi","ok");
+  });
+}
+const go0=go;
+go=function(v){stopCam();dropQr();go0(v);if(v==="scan")startScan()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("s-again").onclick=$("s-next").onclick=startScan;
+$("s-plus").onclick=()=>change(1);$("s-minus").onclick=()=>change(-1);
+$("q-make").onclick=makeQr;
+document.addEventListener("visibilitychange",()=>{if($("v-scan").classList.contains("on")){if(document.hidden)stopCam();else if(!$("s-cam").hidden)startScan()}});
 </script>
 </body>
 </html>
