@@ -68,6 +68,16 @@ input:focus,select:focus{border-color:var(--red)}
 #login h1{font-size:26px}
 #login p{color:var(--mute);margin-bottom:6px}
 .out{display:block;margin:24px auto 0;background:none;border:0;color:var(--mute);font-weight:600;padding:8px}
+.sw{display:flex;align-items:center;gap:10px;color:var(--text);font-size:14px;margin-top:12px}
+.sw input{width:20px;height:20px;flex:none;accent-color:var(--red)}
+.x{background:none;border:1px solid var(--line);color:var(--mute);border-radius:10px;width:36px;height:36px;flex:none}
+.mt{border-top:1px solid var(--line);padding:14px 0}.mt:first-of-type{border-top:0;padding-top:0}
+.mt>input{margin-top:8px}
+.sc{display:flex;align-items:center;gap:10px;margin-bottom:6px}.sc span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc input{width:72px;text-align:center;padding:10px}.sc.win span{color:var(--green)}
+.champ{font-size:22px;font-weight:700;text-align:center}
+.danger{border-color:var(--red);color:#ff7b88}
+.sub h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -136,19 +146,31 @@ input:focus,select:focus{border-color:var(--red)}
 
 <!-- TURNIR -->
 <section class="view" id="v-turnir">
-  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Turnir</h2></div>
+  <div class="sub"><button class="back" data-go="home" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Turnirlar</h2></div>
+  <button class="main" id="tnew">+ Yangi turnir</button>
+  <div class="card" style="padding:6px 16px"><div id="tlist"><div class="empty">Yuklanmoqda…</div></div></div>
+</section>
+
+<section class="view" id="v-tform">
+  <div class="sub"><button class="back" id="f-back" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="f-title">Yangi turnir</h2></div>
   <div class="card">
-    <h3>E'lon qilish</h3>
-    <label for="game">O'yin</label>
-    <select id="game"><option>CS2</option><option>CS 1.6</option><option>Dota</option><option>PlayStation</option><option>Bilyard</option></select>
-    <label for="sana">Sana va vaqt</label>
-    <input id="sana" placeholder="25-dekabr, 18:00">
-    <label for="sovrin">Sovrin</label>
-    <input id="sovrin" placeholder="500 000 so'm">
-    <button class="main" id="set">E'lon qilish</button>
-    <button class="ghost" id="del">Turnirni o'chirish</button>
+    <label for="f-name">Turnir nomi</label><input id="f-name" maxlength="50" placeholder="Yangi yil kubogi">
+    <label for="f-game">O'yin</label><select id="f-game"></select>
+    <label for="f-date">Sana va vaqt</label><input id="f-date" placeholder="25-dekabr, 18:00">
+    <label for="f-prize">Sovrin</label><input id="f-prize" placeholder="500 000 so'm">
+    <label for="f-size">Format</label><select id="f-size"></select>
+    <label for="f-yt">YouTube link (ixtiyoriy)</label><input id="f-yt" inputmode="url" autocapitalize="none" placeholder="https://youtube.com/live/...">
+    <label class="sw"><input type="checkbox" id="f-live"> Jonli efirni yoqish</label>
+    <button class="main" id="f-save">Saqlash</button>
   </div>
-  <div class="card"><h3>Hozirgi holat</h3><div id="tlist"></div></div>
+</section>
+
+<section class="view" id="v-tdet">
+  <div class="sub"><button class="back" id="d-back" aria-label="Orqaga"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="d-name"></h2></div>
+  <div class="hint" id="d-info"></div>
+  <button class="ghost" id="d-live"></button>
+  <div class="chips" id="dtabs"><button data-t="teams">Jamoalar</button><button data-t="games">O'yinlar</button><button data-t="end">Yakun</button></div>
+  <div id="tbody"></div>
 </section>
 
 <!-- FOYDALANUVCHILAR -->
@@ -234,23 +256,230 @@ $("add").onclick=()=>{
   }).then(()=>{$("amt").value="";$("user").oninput()}),"@"+n+" balli yangilandi");
 };
 
-/* turnir */
-const tur=()=>db.collection("turnir").doc($("game").value);
-$("set").onclick=()=>{
-  if(!$("sana").value.trim())return say("Sanani yozing","err");
-  run(tur().set({sana:$("sana").value.trim(),sovrin:$("sovrin").value.trim()}),"Turnir e'lon qilindi");
-};
-$("del").onclick=()=>run(tur().delete(),"Turnir o'chirildi");
-let tw;
+/* ===== Setka mantiqi (mini app va admin panelda bir xil) ===== */
+const BYE=-1;
+const roundName=m=>m===1?"Final":m===2?"Yarim final":"1/"+m+" final";
+/* a,b,w: jamoa raqami; -1 = raqibsiz (BYE); null = hali noma'lum */
+function derive(t){
+  const out=[];let prev=(t.slots||[]).slice(),r=0;
+  while(prev.length>1){
+    const matches=[],next=[];
+    for(let i=0;i<prev.length/2;i++){
+      const a=prev[2*i],b=prev[2*i+1],m=((t.rounds||[])[r]||{matches:[]}).matches[i]||{};
+      let w=null,bye=a===BYE||b===BYE;
+      if(a===BYE)w=b;else if(b===BYE)w=a;
+      else if(a!=null&&b!=null&&(m.w===a||m.w===b))w=m.w;
+      matches.push({a,b,w,bye,m});next.push(w);
+    }
+    out.push({name:roundName(matches.length),matches});prev=next;r++;
+  }
+  return out;
+}
+
+/* ===== TURNIR MENEJERI ===== */
+const SIZES=[[32,"1/16 final (32 jamoa)"],[16,"1/8 final (16 jamoa)"],[8,"1/4 final (8 jamoa)"],[4,"1/2 final (4 jamoa)"],[2,"Final (2 jamoa)"]];
+const TG=["CS2","CS 1.6","Dota","PlayStation","Bilyard","GTA V","Valorant","PUBG","Fortnite","Warface","World of Tanks","Minecraft","EA FC","Mortal Kombat","Tekken","UFC","NBA 2K","Need for Speed","God of War"];
+const col=()=>db.collection("turnirlar");
+let TL=[],TID=null,TAB="teams",MANUAL=false,EDIT=null,tw;
+const cur_=()=>TL.find(x=>x.id===TID);
+const stName={draft:"Tayyorlanmoqda",active:"Faol",finished:"Tugagan"};
 function watchTurnir(){
   if(tw)return;
-  tw=db.collection("turnir").onSnapshot(q=>{
-    const m={};q.forEach(d=>m[d.id]=d.data());
-    $("tlist").innerHTML=GAMES.map(g=>{const x=m[g],on=x&&x.sana;
-      return '<div class="row"><div>'+esc(g)+'<small>'+(on?esc(x.sana)+(x.sovrin?" · "+esc(x.sovrin):""):"Turnir yo'q")+'</small></div><span class="tag'+(on?" on":"")+'">'+(on?"Faol":"Yo'q")+'</span></div>';
-    }).join("");
-  },e=>say("Turnir xato: "+e.code,"err"));
+  tw=col().onSnapshot(q=>{
+    TL=[];q.forEach(d=>TL.push(Object.assign({},d.data(),{id:d.id})));
+    TL.sort((a,b)=>(b.created||0)-(a.created||0));
+    renderList();if(TID)renderDetail();
+  },e=>{tw=null;say("Turnir xato: "+e.code+(e.code==="permission-denied"?" (Rules'ga turnirlar qo'shilmagan)":""),"err")});
 }
+function renderList(){
+  $("tlist").innerHTML=TL.length?TL.map(t=>'<button class="u" data-id="'+esc(t.id)+'"><div class="t"><b>'+esc(t.name)+'</b><small>'+esc(t.game)+" · "+esc(t.date)+" · "+(t.teams||[]).length+'/'+t.size+' jamoa</small></div><span class="tag'+(t.status==="active"?" on":"")+'">'+(t.live?"🔴 ":"")+stName[t.status]+'</span></button>').join(""):'<div class="empty">Hali turnir yo\'q</div>';
+}
+/* o'yin oynasidagi sana/sovrin uchun eski turnir/{o'yin} hujjati */
+function syncOld(game,list){
+  const t=list.find(x=>x.game===game&&x.status!=="finished"),r=db.collection("turnir").doc(game);
+  return t?r.set({sana:t.date,sovrin:t.prize||""}):r.delete();
+}
+function save(t,msg){
+  const d=Object.assign({},t);delete d.id;
+  const list=TL.map(x=>x.id===t.id?t:x);if(!list.some(x=>x.id===t.id))list.unshift(t);
+  run(Promise.all([col().doc(t.id).set(d),syncOld(t.game,list)]),msg);
+}
+const copy=()=>JSON.parse(JSON.stringify(cur_()));
+
+/* forma */
+function link(v){
+  v=v.trim();if(!v)return "";
+  if(!/^https?:\/\//i.test(v))v="https://"+v;
+  return /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v)?v:null;
+}
+function openForm(t){
+  EDIT=t?t.id:null;
+  $("f-title").textContent=t?"Tahrirlash":"Yangi turnir";
+  $("f-name").value=t?t.name:"";$("f-game").value=t?t.game:"CS2";$("f-date").value=t?t.date:"";
+  $("f-prize").value=t?t.prize:"";$("f-size").value=t?t.size:8;$("f-yt").value=t?t.yt:"";$("f-live").checked=!!(t&&t.live);
+  go("tform");
+}
+function submitForm(){
+  const name=$("f-name").value.trim(),date=$("f-date").value.trim(),yt=link($("f-yt").value),size=+$("f-size").value,game=$("f-game").value;
+  if(!name)return say("Turnir nomini yozing","err");
+  if(!date)return say("Sanani yozing","err");
+  if(yt===null)return say("Faqat YouTube linki bo'ladi","err");
+  const old=EDIT&&TL.find(x=>x.id===EDIT);
+  const t=old?JSON.parse(JSON.stringify(old)):{id:col().doc().id,teams:[],slots:[],rounds:[],status:"draft",champion:null,finishedAt:null,newsOn:true,newsDays:2,newsSec:5,created:Date.now()};
+  if(old&&old.size!==size){
+    if(t.teams.length>size)return say("Bu formatga "+t.teams.length+" jamoa sig'maydi","err");
+    if(t.slots.length&&!confirm("Format o'zgarsa setka va natijalar o'chadi. Davom etasizmi?"))return;
+    reset(t);
+  }
+  Object.assign(t,{name,game,date,prize:$("f-prize").value.trim(),size,yt,live:$("f-live").checked});
+  save(t,"Saqlandi");
+  if(old&&old.game!==game)run(syncOld(old.game,TL.filter(x=>x.id!==t.id)),"Saqlandi");
+  if(!TL.some(x=>x.id===t.id))TL.unshift(t);
+  TID=t.id;TAB="teams";MANUAL=false;go("tdet");renderDetail();
+}
+function reset(t){t.slots=[];t.rounds=[];t.status="draft";t.champion=null;t.finishedAt=null}
+
+/* setka */
+function setSlots(t,slots){
+  reset(t);t.slots=slots;t.status="active";
+  for(let m=slots.length/2;m>=1;m/=2)t.rounds.push({name:roundName(m),matches:Array.from({length:m},()=>({sa:null,sb:null,w:null,yt:"",time:"",live:false}))});
+}
+function canBuild(t){
+  const n=t.teams.length;
+  if(n<2||n<=t.size/2){say("Jamoa kam: kamida "+(Math.max(2,t.size/2+1))+" ta kerak yoki formatni kichraytiring","err");return false}
+  return !t.rounds.some(r=>r.matches.some(m=>m.w!=null))||confirm("Kiritilgan natijalar o'chadi. Davom etasizmi?");
+}
+/* har bir juftlikka bitta jamoa, qolganlari ikkinchi o'ringa: bo'sh juftlik chiqmaydi */
+function randomSlots(n,size){
+  const ids=Array.from({length:n},(_,i)=>i);
+  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  mix(ids);const M=size/2,second=ids.slice(M);while(second.length<M)second.push(BYE);mix(second);
+  return ids.slice(0,M).flatMap((x,i)=>[x,second[i]]);
+}
+
+/* natija */
+function setResult(t,r,i,sa,sb){
+  const x=derive(t)[r].matches[i],m=t.rounds[r].matches[i];
+  const w=sa===null?null:(sa>sb?x.a:x.b);
+  const changed=m.w!==w;
+  m.sa=sa;m.sb=sb;m.w=w;
+  if(w!==null)m.live=false;
+  if(changed)for(let k=r+1,j=i>>1;k<t.rounds.length;k++,j>>=1)Object.assign(t.rounds[k].matches[j],{sa:null,sb:null,w:null,live:false});
+  const d=derive(t),f=d[d.length-1].matches[0];
+  if(f.w!=null&&f.w>=0){
+    if(t.status!=="finished"){t.status="finished";t.finishedAt=Date.now();t.live=false}
+    t.champion=t.teams[f.w].n;
+  }else{t.status="active";t.champion=null;t.finishedAt=null}
+}
+
+/* tafsilot sahifasi */
+function renderDetail(){
+  const t=cur_();if(!t)return;
+  const box=$("tbody"),typed={};
+  box.querySelectorAll("[data-k]").forEach(e=>{if(e.dataset.dirty)typed[e.dataset.k]=e.value});
+  $("d-name").textContent=t.name;
+  $("d-info").textContent=t.game+" · "+t.date+(t.prize?" · "+t.prize:"")+" · "+stName[t.status];
+  $("d-live").textContent=t.live?"🔴 Jonli yoqilgan — o'chirish":"Jonli efirni yoqish";
+  document.querySelectorAll("#dtabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB));
+  box.innerHTML=TAB==="teams"?vTeams(t):TAB==="games"?vGames(t):vEnd(t);
+  box.querySelectorAll("[data-k]").forEach(e=>{if(e.dataset.k in typed){e.value=typed[e.dataset.k];e.dataset.dirty=1}});
+}
+function vTeams(t){
+  let h='<div class="card"><h3>Jamoalar '+t.teams.length+'/'+t.size+'</h3>'+(t.teams.map((x,i)=>'<div class="row"><div>'+esc(x.n)+'<small>'+esc(x.p||"o'yinchilar yozilmagan")+'</small></div><button class="x" data-a="delteam" data-i="'+i+'" aria-label="O\'chirish">✕</button></div>').join("")||'<div class="empty">Jamoa yo\'q</div>')+'</div>';
+  if(t.teams.length<t.size)h+='<div class="card"><h3>Jamoa qo\'shish</h3><input data-k="tn" id="tn" placeholder="Jamoa nomi" maxlength="30"><input data-k="tp" id="tp" placeholder="O\'yinchilar (vergul bilan)" style="margin-top:10px"><button class="main" data-a="addteam">Qo\'shish</button></div>';
+  h+='<div class="card"><h3>Setka '+(t.slots.length?"tuzilgan":"tuzilmagan")+'</h3><button class="main" data-a="random" style="margin-top:0">🎲 Tasodifiy setka</button><button class="ghost" data-a="manual">✍️ Qo\'lda tuzish</button>';
+  if(MANUAL){
+    for(let i=0;i<t.size;i++){
+      if(i%2===0)h+='<label>'+(i/2+1)+'-juftlik</label>';
+      const v=t.slots.length?t.slots[i]:BYE;
+      h+='<select data-k="s'+i+'" data-s="'+i+'" style="margin-top:'+(i%2?6:0)+'px"><option value="-1">— raqibsiz —</option>'+t.teams.map((x,j)=>'<option value="'+j+'"'+(v===j?" selected":"")+'>'+esc(x.n)+'</option>').join("")+'</select>';
+    }
+    h+='<button class="main" data-a="savemanual">Setkani saqlash</button>';
+  }
+  return h+'</div>';
+}
+function vGames(t){
+  if(!t.slots.length)return '<div class="card"><div class="empty">Avval "Jamoalar" bo\'limida setka tuzing</div></div>';
+  const nm=v=>v===BYE?"—":v==null?"Kutilmoqda":esc(t.teams[v].n);
+  return derive(t).map((rd,r)=>'<div class="card"><h3>'+rd.name+'</h3>'+rd.matches.map((x,i)=>{
+    const k=r+"-"+i,m=x.m;
+    if(x.bye)return '<div class="mt"><div class="hint">'+nm(x.a)+" / "+nm(x.b)+': raqibsiz o\'tadi</div></div>';
+    const ready=x.a!=null&&x.b!=null;
+    const side=(id,f,val)=>'<div class="sc'+(x.w!=null&&x.w===id?" win":"")+'"><span>'+nm(id)+'</span><input type="number" min="0" inputmode="numeric" data-k="'+f+k+'" value="'+(val==null?"":val)+'"'+(ready?"":" disabled")+' aria-label="Hisob"></div>';
+    return '<div class="mt">'+side(x.a,"a",m.sa)+side(x.b,"b",m.sb)+
+      '<input data-k="t'+k+'" value="'+esc(m.time)+'" placeholder="Vaqt: 18:00">'+
+      '<input data-k="y'+k+'" value="'+esc(m.yt)+'" placeholder="Match YouTube linki" inputmode="url">'+
+      '<label class="sw"><input type="checkbox" data-a="mlive" data-r="'+r+'" data-i="'+i+'"'+(m.live?" checked":"")+'> Bu o\'yin jonli</label>'+
+      '<button class="ghost" data-a="match" data-r="'+r+'" data-i="'+i+'">Saqlash</button></div>';
+  }).join("")+'</div>').join("");
+}
+function vEnd(t){
+  const opt=(list,v,s)=>list.map(n=>'<option value="'+n+'"'+(n===v?" selected":"")+'>'+n+s+'</option>').join("");
+  return '<div class="card"><h3>Chempion</h3><div class="champ">'+(t.champion?"🏆 "+esc(t.champion):"Final hali o'ynalmagan")+'</div></div>'+
+  '<div class="card"><h3>Yangilik oynasi</h3><label class="sw"><input type="checkbox" id="n-on2"'+(t.newsOn?" checked":"")+'> Turnir tugagach ko\'rsatilsin</label><label for="n-days">Necha kun chiqadi</label><select id="n-days" data-k="nd">'+opt([1,2,3],t.newsDays," kun")+'</select><label for="n-sec">Necha soniya turadi</label><select id="n-sec" data-k="ns">'+opt([4,5,6,7],t.newsSec," soniya")+'</select><button class="main" data-a="news">Saqlash</button></div>'+
+  '<button class="ghost" data-a="edit">Turnirni tahrirlash</button><button class="ghost danger" data-a="remove">Turnirni o\'chirish</button>';
+}
+const ACT={
+  addteam(t){
+    const n=$("tn").value.trim();
+    if(!n)return say("Jamoa nomini yozing","err");
+    if(t.teams.some(x=>x.n.toLowerCase()===n.toLowerCase()))return say("Bunday jamoa bor","err");
+    if(t.teams.length>=t.size)return say("Joy to'ldi","err");
+    t.teams.push({n,p:$("tp").value.trim()});
+    $("tn").value=$("tp").value="";delete $("tn").dataset.dirty;delete $("tp").dataset.dirty;
+    save(t,t.slots.length?"Qo'shildi. Setkani qayta tuzing":"Jamoa qo'shildi");
+  },
+  delteam(t,b){
+    const i=+b.dataset.i;
+    if(!confirm("“"+t.teams[i].n+"” o'chirilsinmi?"+(t.slots.length?" Setka ham o'chadi.":"")))return;
+    t.teams.splice(i,1);reset(t);save(t,"O'chirildi");
+  },
+  random(t){if(canBuild(t)){MANUAL=false;setSlots(t,randomSlots(t.teams.length,t.size));save(t,"Setka tuzildi")}},
+  manual(){MANUAL=!MANUAL;renderDetail()},
+  savemanual(t){
+    const s=[...$("tbody").querySelectorAll("[data-s]")].map(e=>+e.value),used=s.filter(v=>v>=0);
+    if(new Set(used).size!==used.length)return say("Bitta jamoa ikki joyda","err");
+    if(used.length!==t.teams.length)return say("Hamma jamoani joylashtiring","err");
+    for(let i=0;i<s.length;i+=2)if(s[i]<0&&s[i+1]<0)return say((i/2+1)+"-juftlik bo'sh qolmasin","err");
+    if(canBuild(t)){MANUAL=false;setSlots(t,s);$("tbody").innerHTML="";save(t,"Setka saqlandi")}
+  },
+  match(t,b){
+    const r=+b.dataset.r,i=+b.dataset.i,k=r+"-"+i,f=p=>$("tbody").querySelector('[data-k="'+p+k+'"]');
+    const A=f("a").value,B=f("b").value,yt=link(f("y").value),m=t.rounds[r].matches[i];
+    if(yt===null)return say("Faqat YouTube linki bo'ladi","err");
+    if((A==="")!==(B===""))return say("Ikkala hisobni ham yozing","err");
+    const sa=A===""?null:+A,sb=B===""?null:+B;
+    if(sa!==null&&(sa<0||sb<0||sa===sb))return say("Durang bo'lmaydi, hisobni tekshiring","err");
+    const before=m.w;
+    m.yt=yt;m.time=f("t").value.trim();
+    if(sa!==m.sa||sb!==m.sb){
+      const later=before!=null&&(sa===null||(sa>sb?derive(t)[r].matches[i].a:derive(t)[r].matches[i].b)!==before);
+      if(later&&r+1<t.rounds.length&&t.rounds[r+1].matches[i>>1].w!=null&&!confirm("G'olib o'zgaradi, keyingi o'yinlar natijasi o'chadi. Davom etasizmi?"))return;
+      setResult(t,r,i,sa,sb);
+    }
+    $("tbody").querySelectorAll('[data-k$="'+k+'"]').forEach(e=>delete e.dataset.dirty);
+    save(t,"O'yin saqlandi");
+  },
+  news(t){t.newsOn=$("n-on2").checked;t.newsDays=+$("n-days").value;t.newsSec=+$("n-sec").value;save(t,"Sozlama saqlandi")},
+  edit(t){openForm(t)},
+  remove(t){
+    if(!confirm("“"+t.name+"” butunlay o'chirilsinmi?"))return;
+    const rest=TL.filter(x=>x.id!==t.id);TID=null;go("turnir");
+    run(Promise.all([col().doc(t.id).delete(),syncOld(t.game,rest)]),"Turnir o'chirildi");
+  }
+};
+$("f-game").innerHTML=TG.map(g=>"<option>"+g+"</option>").join("");
+$("f-size").innerHTML=SIZES.map(s=>'<option value="'+s[0]+'">'+s[1]+'</option>').join("");
+$("tnew").onclick=()=>openForm(null);
+$("f-save").onclick=submitForm;
+$("f-back").onclick=()=>go(EDIT?"tdet":"turnir");
+$("tlist").onclick=e=>{const b=e.target.closest(".u");if(!b)return;TID=b.dataset.id;TAB="teams";MANUAL=false;$("tbody").innerHTML="";go("tdet");renderDetail()};
+$("d-back").onclick=()=>{TID=null;go("turnir")};
+$("d-live").onclick=()=>{const t=copy();t.live=!t.live;save(t,t.live?"Jonli yoqildi":"Jonli o'chirildi")};
+$("dtabs").onclick=e=>{const b=e.target.closest("button");if(b){TAB=b.dataset.t;$("tbody").innerHTML="";renderDetail()}};
+$("tbody").addEventListener("input",e=>{if(e.target.dataset.k)e.target.dataset.dirty=1});
+$("tbody").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.dataset.a==="mlive")return;ACT[b.dataset.a](copy(),b)});
+$("tbody").addEventListener("change",e=>{const b=e.target;if(b.dataset.a!=="mlive")return;const t=copy();t.rounds[+b.dataset.r].matches[+b.dataset.i].live=b.checked;save(t,b.checked?"Jonli yoqildi":"Jonli o'chirildi")});
 
 /* foydalanuvchilar */
 let UL=[],FILT="all";
